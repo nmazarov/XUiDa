@@ -4,6 +4,7 @@ Recreates iconic AIDA64 interface with responsive category switching, live telem
 """
 
 import os
+import logging
 import webbrowser
 import time
 import psutil
@@ -50,8 +51,8 @@ from core.sensors import Sensors
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle(_t("app_title"))
-        self.resize(1200, 800)
+        self.setWindowTitle(_t("app_title") + (" — DEMO" if os.environ.get("XUIDA_DEMO_MODE") == "1" else ""))
+        self.resize(1440, 900)
         self.setMinimumSize(960, 620)
 
         # Set Application Icon
@@ -173,7 +174,7 @@ class MainWindow(QMainWindow):
         # Help Menu
         self.help_menu = self.menu_bar.addMenu(_t("menu_help"))
         self.act_git = self.help_menu.addAction(_t("act_github"))
-        self.act_git.triggered.connect(lambda: webbrowser.open("https://github.com"))
+        self.act_git.triggered.connect(lambda: webbrowser.open("https://github.com/nmazarov/XUiDa"))
 
         self.act_about = self.help_menu.addAction(_t("act_about"))
         self.act_about.triggered.connect(self.open_about)
@@ -181,6 +182,7 @@ class MainWindow(QMainWindow):
         # 2. Main ToolBar
         self.toolbar = QToolBar("Main Controls")
         self.toolbar.setMovable(False)
+        self.toolbar.setVisible(False)
         self.addToolBar(self.toolbar)
 
         self.btn_rep = self.toolbar.addAction(_t("tb_report"))
@@ -258,7 +260,7 @@ class MainWindow(QMainWindow):
         self.tree = NavigationTree()
         sidebar_layout.addWidget(self.tree)
 
-        sidebar.setMinimumWidth(280)
+        sidebar.setMinimumWidth(220)
         sidebar.setMaximumWidth(360)
         splitter.addWidget(sidebar)
 
@@ -282,7 +284,7 @@ class MainWindow(QMainWindow):
 
         splitter.addWidget(self.stack)
         splitter.setStretchFactor(1, 4)
-        splitter.setSizes([285, 915])
+        splitter.setSizes([250, 1190])
 
         self.setCentralWidget(splitter)
 
@@ -500,11 +502,11 @@ class MainWindow(QMainWindow):
                 self.sb_status_lbl.setStyleSheet("color: #ef4444; font-weight: 700; font-size: 10px;")
             elif max_cpu_temp is not None and max_cpu_temp >= 70.0:
                 self.sb_temp_lbl.setStyleSheet("color: #f59e0b; font-weight: 700; font-size: 11px;")
-                self.sb_status_lbl.setText("⚡ НАГРУЗКА ВЫШЕ НОРМЫ" if is_ru else "⚡ HIGH LOAD")
+                self.sb_status_lbl.setText("ПОВЫШЕННАЯ ТЕМПЕРАТУРА" if is_ru else "ELEVATED TEMPERATURE")
                 self.sb_status_lbl.setStyleSheet("color: #f59e0b; font-weight: 600; font-size: 10px;")
             else:
                 self.sb_temp_lbl.setStyleSheet("color: #10b981; font-weight: 700; font-size: 11px;")
-                self.sb_status_lbl.setText("🛡️ СИСТЕМА: СТАБИЛЬНО" if is_ru else "🛡️ SYSTEM: OPTIMAL")
+                self.sb_status_lbl.setText(("ТЕМПЕРАТУРА НЕДОСТУПНА" if is_ru else "TEMPERATURE UNAVAILABLE") if max_cpu_temp is None else ("ТЕМПЕРАТУРА В НОРМЕ" if is_ru else "TEMPERATURE BELOW ALERT"))
                 self.sb_status_lbl.setStyleSheet("color: #94a3b8; font-weight: 600; font-size: 10px;")
 
             tooltip_text = f"XUiDa64 Extreme Edition\nЦП: {cpu_p}% ({temp_str}) | ОЗУ: {ram_p}%"
@@ -522,7 +524,7 @@ class MainWindow(QMainWindow):
                     6000
                 )
         except Exception:
-            pass
+            logging.getLogger(__name__).exception("Telemetry update failed")
 
     def on_language_changed(self, lang):
         self.setWindowTitle(_t("app_title"))
@@ -627,7 +629,7 @@ class MainWindow(QMainWindow):
             self.table_view.set_data({
                 "NetBIOS Computer Name": os_info.get("ComputerName"),
                 "User Name": os_info.get("RegisteredUser"),
-                "Workgroup / Domain": "WORKGROUP",
+                "Workgroup / Domain": "N/A",
                 "Operating System": os_info.get("OSName"),
                 "Windows System Directory": os_info.get("SystemRoot")
             })
@@ -658,7 +660,7 @@ class MainWindow(QMainWindow):
             self.table_view.set_data({
                 "System Boot Time": os_info.get("BootTime"),
                 "System Current Uptime": os_info.get("Uptime"),
-                "System State": "Fully Operational (Clean Boot)"
+                "System State": "Not verified"
             })
         elif internal_id == "Video Adapters":
             self.table_view.set_data(GPUInfo.get_all_gpus())
