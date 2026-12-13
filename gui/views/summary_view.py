@@ -28,6 +28,10 @@ class SummaryView(QWidget):
         layout.setContentsMargins(12, 12, 12, 12)
         layout.setSpacing(12)
 
+        self.page_title = QLabel("Обзор системы" if I18N.get_language() == "ru" else "System overview")
+        self.page_title.setObjectName("pageTitle")
+        layout.addWidget(self.page_title)
+
         # 1. Quick Metric CraftCards Banner
         self.chips_layout = QHBoxLayout()
         self.chips_layout.setContentsMargins(0, 0, 0, 0)
@@ -46,6 +50,7 @@ class SummaryView(QWidget):
 
         # 2. Detailed Summary Table Widget
         self.table = QTableWidget()
+        self.table.setEditTriggers(QTableWidget.NoEditTriggers)
         self.table.setColumnCount(2)
         self.table.setHorizontalHeaderLabels([_t("col_field"), _t("col_value")])
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
@@ -61,6 +66,7 @@ class SummaryView(QWidget):
         self.refresh_data()
 
     def on_language_changed(self, lang):
+        self.page_title.setText("Обзор системы" if lang == "ru" else "System overview")
         self.table.setHorizontalHeaderLabels([_t("col_field"), _t("col_value")])
         self.refresh_data()
 
@@ -87,7 +93,7 @@ class SummaryView(QWidget):
         os_label = f"{sys_info.get('OSName')} (Сборка {sys_info.get('Build')})" if is_ru else f"{sys_info.get('OSName')} (Build {sys_info.get('Build')})"
         mon_default = "Универсальный монитор" if is_ru else "Generic Monitor"
         net_default = "Отсутствует" if is_ru else "None"
-        smart_val = "Исправен (Норма)" if (is_ru and phys_drives) else ("Healthy / OK" if phys_drives else "OK")
+        smart_val = "Не проверено" if is_ru else "Not verified"
 
         # Update Top CraftCards
         cpu_brand = cpu.get('Brand', 'Processor')
@@ -97,21 +103,21 @@ class SummaryView(QWidget):
         self.card_cpu.set_value(cpu_short[:24])
         self.card_cpu.set_subtitle(cpu_cores_str)
 
-        gpu_name = gpus[0].get("Name", "Graphics") if gpus else "Integrated GPU"
+        gpu_name = gpus[0].get("Name", "Graphics") if gpus else "N/A"
         gpu_short = gpu_name.replace("NVIDIA GeForce ", "").replace("AMD Radeon ", "")
-        gpu_vram = f"{gpus[0].get('VRAM_MB', 0)} MB VRAM" if gpus and gpus[0].get('VRAM_MB') else ("DirectX 12" if gpus else "Standard VGA")
+        gpu_vram = f"{gpus[0].get('VRAM_MB', 0)} MB VRAM" if gpus and gpus[0].get('VRAM_MB') else "N/A"
         self.card_gpu.title_lbl.setText("GPU / ГРАФИКА" if is_ru else "GPU / GRAPHICS")
         self.card_gpu.set_value(gpu_short[:24])
         self.card_gpu.set_subtitle(gpu_vram)
 
-        ram_total = mem.get("TotalGB", 16)
+        ram_total = mem.get("TotalGB", "N/A")
         spd_type = spd[0].get("MemoryType", "RAM") if spd and len(spd) > 0 else "RAM"
         ram_sub = f"{used_word}: {mem.get('UsedGB', 0)} ГБ ({mem.get('Percent', 0)}%)" if is_ru else f"Used: {mem.get('UsedGB', 0)} GB ({mem.get('Percent', 0)}%)"
         self.card_ram.title_lbl.setText("ОЗУ / ПАМЯТЬ" if is_ru else "RAM / MEMORY")
         self.card_ram.set_value(f"{ram_total} GB {spd_type}")
         self.card_ram.set_subtitle(ram_sub)
 
-        os_name = sys_info.get("OSName", "Windows")
+        os_name = sys_info.get("OSName", "N/A")
         os_short = os_name.replace("Microsoft Windows ", "Win ")
         os_sub = f"Сборка {sys_info.get('Build', '')} ({sys_info.get('Architecture', '')})" if is_ru else f"Build {sys_info.get('Build', '')} ({sys_info.get('Architecture', '')})"
         self.card_os.title_lbl.setText("ОС / СИСТЕМА" if is_ru else "OS / SYSTEM")
@@ -164,6 +170,7 @@ class SummaryView(QWidget):
 
         total_rows = sum(len(items) + 1 for _, items in sections)
         self.table.clearSpans()
+        self.table.clearContents()
         self.table.setRowCount(total_rows)
 
         curr_row = 0
@@ -186,14 +193,14 @@ class SummaryView(QWidget):
                 self.table.setRowHeight(curr_row, 28)
                 p_item = QTableWidgetItem(f"    {_prop(prop)}")
                 p_item.setFont(prop_font)
-                p_item.setForeground(QColor("#94a3b8"))
+
 
                 val_str = str(val)
                 if val_str in ("True", "False", "Healthy / OK", "OK"):
                     val_str = _prop(val_str)
 
                 v_item = QTableWidgetItem(val_str)
-                v_item.setForeground(QColor("#f8fafc"))
+
                 v_item.setFont(bold_val_font)
 
                 self.table.setItem(curr_row, 0, p_item)
