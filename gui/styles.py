@@ -2,24 +2,24 @@
 XUiDa64 - Modern UI Themes & QSS Stylesheets
 Crafted in accordance with Benji Taylor / Stageshow Design Engineering principles:
 - Restraint: clean surface hierarchy, 5 distinct tonal inks, 1 primary accent.
-- Depth through surface elevation (dark obsidian #0b0e14 -> #121722 -> #161c28 -> #1e2637).
+- Depth through surface elevation (dark obsidian #0b1018 -> #121722 -> #161c28 -> #1e2637).
 - Ultra-refined 1px hairline borders without redundant tonal boxes.
 - Crisp typography (Segoe UI Variable Text) with high-contrast readable labels.
 - Balanced 8-12px gutters and consistent 8-10px border radii.
 """
 
 # Base canvas & surface hierarchy tokens
-BG_COLOR = "#0b0e14"       # Deep canvas
-BG_SURFACE = "#10141d"     # Sidebar & header bars
-CARD_BG = "#151b26"        # Interactive cards & panels
+BG_COLOR = "#0b1018"       # Deep canvas
+BG_SURFACE = "#101923"     # Sidebar & header bars
+CARD_BG = "#151e2b"        # Interactive cards & panels
 CARD_BG_HOVER = "#1c2433"  # Hovered elevation
-BORDER_COLOR = "#222c3d"   # Hairline subtle border
+BORDER_COLOR = "#2b394b"   # Hairline subtle border
 BORDER_FOCUS = "#38bdf8"   # Electric cyan focus ring
 
 # Text & ink tokens
 TEXT_PRIMARY = "#f8fafc"   # High contrast crisp white
 TEXT_SECONDARY = "#94a3b8" # Soft legible slate
-TEXT_MUTED = "#64748b"     # Subtle metadata captions
+TEXT_MUTED = "#8293a8"     # Subtle metadata captions
 
 # Semantic accent tokens
 ACCENT_BLUE = "#38bdf8"    # Primary electric cyan
@@ -244,7 +244,7 @@ QLineEdit:focus, QTextEdit:focus {{
 
 /* Push Buttons */
 QPushButton {{
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #10b981, stop:1 #059669);
+    background: #0369a1;
     color: #ffffff;
     font-weight: 600;
     font-size: 12px;
@@ -254,12 +254,12 @@ QPushButton {{
 }}
 
 QPushButton:hover {{
-    background: #059669;
-    border-color: #34d399;
+    background: #075985;
+    border-color: #38bdf8;
 }}
 
 QPushButton:pressed {{
-    background-color: #047857;
+    background-color: #075985;
 }}
 
 QPushButton#secondaryBtn {{
@@ -344,7 +344,7 @@ QProgressBar::chunk {{
 
 /* Status Bar - Obsidian Telemetry Dock */
 QStatusBar {{
-    background-color: #0b0e14;
+    background-color: #0b1018;
     color: {TEXT_SECONDARY};
     border-top: 1px solid #161e2b;
     min-height: 36px;
@@ -517,7 +517,7 @@ QLineEdit {
 }
 
 QPushButton {
-    background-color: #1f883d;
+    background-color: #0969da;
     color: #ffffff;
     border-radius: 6px;
     padding: 6px 14px;
@@ -525,7 +525,7 @@ QPushButton {
 }
 
 QPushButton:hover {
-    background-color: #1a7f37;
+    background-color: #0756b5;
 }
 
 QPushButton#secondaryBtn {
@@ -542,4 +542,17 @@ QPushButton#dangerBtn {
     background-color: #cf222e;
     color: #ffffff;
 }
+"""
+
+DARK_THEME += """
+QPushButton:disabled, QToolButton:disabled { color: #8293a8; background: #151e2b; border: 1px solid #2b394b; }
+QPushButton:focus, QToolButton:focus { border: 1px solid #38bdf8; }
+QTreeWidget { border: none; }
+QLabel#pageTitle { font-size: 24px; font-weight: 700; }
+QLabel#pageSubtitle { color: #94a3b8; font-size: 13px; }
+"""
+CLASSIC_THEME += """
+QLabel#pageTitle { font-size: 24px; font-weight: 700; }
+QLabel#pageSubtitle { color: #475569; font-size: 13px; }
+QPushButton:disabled { color: #64748b; background: #e2e8f0; }
 """
