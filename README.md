@@ -1,181 +1,167 @@
-<div align="center">
+# XUiDa64 · Obsidian 1.1.0
 
-<img src="assets/logo.png" alt="XUiDa64 Logo" width="550"/>
+**Диагностика и мониторинг ПК для Windows и Linux x64.** Сравните нагрузку на процессор и видеокарту, найдите нужный датчик на схеме компьютера и скопируйте характеристики для отчёта.
 
-# ⚡ XUiDa64 Extreme Edition
+[Скачать](#скачать) · [Что нового](#что-нового-в-110) · [Галерея](#галерея) · [Горячие клавиши](#горячие-клавиши) · [Сборка](#сборка) · [English](#english)
 
-**Современный, высокопроизводительный и 100% открытый комплекс аппаратной диагностики и мониторинга ПК для Windows и Linux.**
+![Главное окно XUiDa64 с графиками CPU и GPU, карточками памяти и интерактивным корпусом](docs/screenshots/v1.1.0/overview.png)
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-[![Python: 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://python.org)
-[![Platform: Windows & Linux x64](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20x64-0078D6.svg)](https://github.com/nmazarov/XUiDa/releases)
-[![GUI: PyQt5](https://img.shields.io/badge/GUI-PyQt5-green.svg)](https://riverbankcomputing.com/software/pyqt/)
-[![CI Build & Release](https://github.com/nmazarov/XUiDa/actions/workflows/build.yml/badge.svg)](https://github.com/nmazarov/XUiDa/actions)
-[![Latest Release](https://img.shields.io/github/v/release/nmazarov/XUiDa?color=orange&label=Release)](https://github.com/nmazarov/XUiDa/releases/latest)
+*Снимки сделаны в XUiDa64 v1.1.0 в деморежиме. Для графиков использованы тестовые данные. Схема корпуса условная, а набор доступных показаний зависит от оборудования, драйверов и ОС.*
 
-*Без платных лицензий. Без триальных ограничений. Без закрытых системных драйверов. 100% Free & Open Source.*
+## Скачать
 
-### 📥 [Скачать готовые сборки (Releases)](https://github.com/nmazarov/XUiDa/releases/latest)
+| Платформа | Файл из [релиза v1.1.0](https://github.com/nmazarov/XUiDa/releases/tag/v1.1.0) | Запуск |
+| --- | --- | --- |
+| Windows x64 | [Установщик EXE](https://github.com/nmazarov/XUiDa/releases/download/v1.1.0/XUiDa64-Setup-v1.1.0.exe) | Запустите мастер установки. |
+| Windows x64 Portable | [Архив ZIP](https://github.com/nmazarov/XUiDa/releases/download/v1.1.0/XUiDa64-win64.zip) | Распакуйте архив целиком. Откройте `XUiDa64.exe` в папке `XUiDa64`. |
+| Linux x64 | [Архив TAR.GZ](https://github.com/nmazarov/XUiDa/releases/download/v1.1.0/XUiDa64-linux-x64.tar.gz) | Откройте терминал в папке загрузки и выполните команды ниже в графическом сеансе. |
 
-| Платформа | Формат | Описание | Ссылка на загрузку |
-| :--- | :---: | :--- | :---: |
-| 🪟 **Windows x64** | **`.exe` (Установщик)** | **Рекомендуется**: Мастер установки с ярлыками и деинсталлятором | [Скачать XUiDa64-Setup-v1.1.0.exe](https://github.com/nmazarov/XUiDa/releases/download/v1.1.0/XUiDa64-Setup-v1.1.0.exe) |
-| 🪟 **Windows x64** | **`.zip` (Portable)** | Портативная версия без установки: распакуйте и запускайте | [Скачать XUiDa64-win64.zip](https://github.com/nmazarov/XUiDa/releases/download/v1.1.0/XUiDa64-win64.zip) |
-| 🐧 **Linux x64** | **`.tar.gz` (Binary)** | Автономная сборка для Ubuntu / Debian / Fedora / Arch | [Скачать XUiDa64-linux-x64.tar.gz](https://github.com/nmazarov/XUiDa/releases/download/v1.1.0/XUiDa64-linux-x64.tar.gz) |
+```bash
+tar -xzf XUiDa64-linux-x64.tar.gz
+./XUiDa64/XUiDa64
+```
 
-[Русское описание](#русское-описание) | [Скриншоты](#скриншоты-интерфейса) | [English Description](#english-description)
+[Контрольные суммы SHA-256](https://github.com/nmazarov/XUiDa/releases/download/v1.1.0/SHA256SUMS.txt) · [Все версии](https://github.com/nmazarov/XUiDa/releases)
 
-</div>
+## Что нового в 1.1.0
 
----
+### Обзор системы
 
-## 📸 Скриншоты интерфейса
+Карточки CPU и GPU показывают температуру, а карточка памяти — занятый объём. Нажмите на название компонента, чтобы открыть его характеристики. Кнопка **«Характеристики»** открывает полную сводку.
 
-<div align="center">
+На общем графике бирюзовая линия показывает загрузку CPU, синяя — GPU. Переключайте интервал между **1 минутой, 5 минутами и 1 часом**. История накапливается с момента запуска. Под графиком видны заполненность системного диска и скорость приёма данных по сети. Под схемой корпуса указаны ОС и время работы компьютера.
 
-### Сводная информация о системе (Summary View)
-*Глубокий анализ процессора, видеокарты, памяти, системной платы и BIOS в едином обсидиановом интерфейсе.*
-<br/>
-<img src="assets/preview_suite/1_summary.png" alt="Сводная информация о системе" width="850"/>
+### Интерактивный корпус
 
-<br/><br/>
+Наведите указатель на компонент в панели **«Мой компьютер»**. Подсветка покажет выбранную область, а всплывающая карточка — текущие значения и график за последние 60 секунд. Щелчок открывает подробности.
 
-| 📊 Мониторинг датчиков в реальном времени | 🏆 Сравнительные бенчмарки CPU и памяти |
+| Область | Что видно при наведении | Куда ведёт щелчок |
+| --- | --- | --- |
+| Процессор | Модель, загрузка, температура | Процессор |
+| Видеокарта | Модель, загрузка, температура | Видеоадаптеры |
+| Модули памяти | Тип и объём памяти, занятые гигабайты и проценты | Память |
+| Нижний отсек | Занятое место и ёмкость системного диска | Логические диски |
+| Передние и верхние вентиляторы | Обороты корпусного вентилятора в RPM и скорость вентилятора GPU в процентах, если доступны | Датчики |
+
+| Видеокарта под указателем | Панель мониторинга поверх окон |
 | :---: | :---: |
-| *Круговые шкалы температур, загрузки и частот* | *Многопоточные тесты с эталонной базой* |
-| <img src="assets/preview_suite/2_sensors.png" alt="Мониторинг датчиков" width="450"/> | <img src="assets/preview_suite/4_benchmark_settled.png" alt="Бенчмарки оборудования" width="450"/> |
+| <img src="docs/screenshots/v1.1.0/gpu.png" width="320" alt="Подсветка видеокарты и минутный график загрузки"> | <img src="docs/screenshots/v1.1.0/hud.png" width="270" alt="HUD с температурой, загрузкой, питанием и сетью"> |
 
-<br/>
+Скорость анимации передних вентиляторов меняется вместе с показаниями корпусного датчика. При 0 RPM дуги останавливаются. Если датчик недоступен, анимация декоративная. Цвет дуг зависит от большей из доступных температур CPU и GPU. Программа не управляет физическими вентиляторами или подсветкой компьютера.
 
-| 🧹 Очистка и оптимизация дисков | ⚡ Игровой HUD-оверлей датчиков (F9) |
-| :---: | :---: |
-| *Безопасное удаление кэша и временных файлов* | *Компактный плавающий виджет поверх окон* |
-| <img src="assets/preview_suite/3_cleaner.png" alt="Очистка системы" width="450"/> | <img src="assets/preview_in_game_hud.png" alt="Gaming HUD" width="300"/> |
+### Датчики и игровой HUD
 
-<br/>
+![Экран датчиков с шестью шкалами, фильтрами и таблицей показаний](docs/screenshots/v1.1.0/sensors.png)
 
-| 💾 Тест накопителей (Disk Benchmark) | 🎮 Вычисления GPGPU (GPU Compute) |
-| :---: | :---: |
-| *Скорость линейного чтения/записи и 4K IOPS* | *Вычисления одинарной и двойной точности FLOPS* |
-| <img src="assets/disk_bench_preview.png" alt="Тестирование дисков" width="450"/> | <img src="assets/gpu_bench_preview.png" alt="Бенчмарк видеокарты" width="450"/> |
+- **Датчики.** Шкалы CPU, GPU и памяти различаются по цвету. Отфильтруйте температуры, вентиляторы, мощность, частоты или загрузку. Приостановите обновление, чтобы спокойно прочитать значения.
+- **Пропуски данных.** Недоступные показания на шкалах отмечены прочерком. Если данные вентилятора GPU отсутствуют, приложение больше не подставляет обороты другого вентилятора.
+- **Телеметрия.** В нижней панели появились SVG-значки для нагрузки, памяти, температуры и состояния системы. При температуре процессора от 85 °C приложение отправляет уведомление через системный трей, если он доступен.
+- **HUD.** Нажмите **F9** в главном окне. Панель можно перетащить, закрепить в углу и изменить её прозрачность. В игровом режиме щелчки проходят сквозь панель.
 
-<br/>
+### Поиск, копирование и оформление
 
-### 📸 Экспорт верифицированной киберпанк-карточки ПК (Share PC Card)
-*Генерация стильной графической карточки конфигурации 16:9 для соцсетей, а также готовый Markdown и BB-Code.*
-<br/>
-<img src="assets/share_preview.png" alt="Карточка спецификации ПК" width="850"/>
+- **Ctrl+K** переводит фокус в поиск по разделам. Введите часть названия и нажмите **Enter**, чтобы открыть первое совпадение. Поиск внутри таблицы фильтрует её строки отдельно.
+- **Ctrl+C** копирует значения выделенных ячеек. Столбцы разделяются табуляцией, строки — переносами. Результат можно вставить в электронную таблицу. Для отдельных значений и строк доступно контекстное меню.
+- **Только чтение.** В семи таблицах двойной щелчок больше не открывает редактор. Наведите указатель на ячейку, чтобы прочитать длинное значение. Вкладки Markdown и BB-Code также защищены от случайных изменений.
+- **Obsidian.** Новая заставка показывает этапы запуска. В меню, дереве разделов, диалогах и HUD используется единый набор из 47 SVG-файлов. Панель инструментов можно включить через меню **«Вид»**.
 
-</div>
+## Галерея
 
----
+<details>
+<summary>Заставка и подробности процессора</summary>
 
-<a name="русское-описание"></a>
-## 🇷🇺 Русское описание
+![Этап загрузки сведений об оборудовании](docs/screenshots/v1.1.0/startup.png)
 
-**XUiDa64 Extreme Edition** — это мощный диагностический комплекс для глубокого анализа аппаратного обеспечения, стресс-тестирования стабильности системы, мониторинга температур в системном трее, проверки монитора на битые пиксели, тестирования скорости SSD/дисков и проведения всесторонних бенчмарков памяти, процессора и видеокарты.
+![CPUID, частоты, кэш и поддерживаемые инструкции](docs/screenshots/v1.1.0/cpuid.png)
 
-Проект создан как современный, открытый, быстрый и абсолютно бесплатный инструмент, доступный каждому энтузиасту, оверклокеру, геймеру и системному администратору.
+</details>
 
----
+<details>
+<summary>Физические накопители и очистка системы</summary>
 
-### 🆚 Сравнение возможностей
+![Таблица накопителей с выделенной моделью диска](docs/screenshots/v1.1.0/drives.png)
 
-| Возможность | ⚡ XUiDa64 Extreme | 💰 Коммерческие пакеты | 🔹 CPU-Z | 🔸 HWiNFO64 |
-| :--- | :---: | :---: | :---: | :---: |
-| **Стоимость** | **Бесплатно (MIT)** | ~$40–60 / год | Бесплатно | Условно-бесплатно |
-| **Открытый исходный код** | **✅ Да (GitHub)** | ❌ Нет (Закрытый) | ❌ Нет | ❌ Нет |
-| **Прямое исполнение CPUID (ASM x86-64)** | **✅ Да** | ✅ Да | ✅ Да | ✅ Да |
-| **Стресс-тест стабильности (FPU/RAM)** | **✅ Да (pyqtgraph)** | ✅ Да | ❌ Нет | ❌ Нет |
-| **Бенчмарки памяти (Read/Write/Latency)**| **✅ Да (Pointer-chasing)** | ✅ Да | ❌ Нет | ❌ Нет |
-| **Тест скорости накопителей (Disk Bench)**| **✅ Да (Seq + 4K IOPS)** | ✅ Да | ❌ Нет | ❌ Нет |
-| **Вычисления GPGPU (FP32/FP64 FLOPS)** | **✅ Да** | ✅ Да | ❌ Нет | ❌ Нет |
-| **Диагностика монитора (Битые пиксели)**| **✅ Да (Fullscreen)** | ✅ Да | ❌ Нет | ❌ Нет |
-| **Мониторинг в трее + Оповещение перегрева**| **✅ Да** | ✅ Да | ❌ Нет | ✅ Да |
-| **Экспорт графической карточки ПК (PNG)**| **✅ Да (Cyberpunk Card)** | ❌ Нет | ❌ Нет | ❌ Нет |
-| **Степень износа батареи ноутбука (%)** | **✅ Да** | ✅ Да | ❌ Нет | ✅ Да |
-| **Интерфейс на нескольких языках** | **✅ RU, EN, DE, ZH** | ✅ Да | ❌ Только EN | ❌ Только EN |
+![Выбор категорий для анализа и журнал очистки](docs/screenshots/v1.1.0/cleaner.png)
 
----
+</details>
 
-### 🌟 Ключевые возможности
+<details>
+<summary>Тесты накопителя и вычислений</summary>
 
-| Раздел | Описание |
-| :--- | :--- |
-| **🖥️ Компьютер (Summary & Tree)** | Складные категории-аккордеон. Полная сводка: ОС, процессор, материнская плата, память, видеокарта, Uptime, BIOS, параметры энергопотребления. |
-| **🔋 Батарея и питание ноутбуков** | Расчет процента износа аккумулятора (Battery Wear Level %), паспортная vs реальная емкость, скорость разряда (мВт), расчетное оставшееся время. |
-| **⚡ Нативный CPUID x86-64** | Прямое исполнение процессорной инструкции `CPUID` в машинной памяти без сторонних платных драйверов. Частоты, микрокод, кэши L1/L2/L3, флаги MMX, SSE, AVX, AVX2, AVX-512, FMA, AES, SHA, BMI. |
-| **💾 Тест дисков (Disk Benchmark)** | Измерение скорости линейной и случайной записи/чтения (Seq Read/Write, 4K Random IOPS, Access Latency ms) для SSD, NVMe, HDD и флешек. |
-| **🎮 GPGPU Compute Benchmark** | Вычислительная мощь графического ускорителя: Single-Precision FP32 FLOPS, Double-Precision FP64 FLOPS, Integer IOPS и скорость шины памяти (GB/s). |
-| **🖥️ Тест экрана (Monitor Diagnostics)** | Полноэкранный режим проверки матрицы: сплошные заливки для поиска битых/застрявших пикселей, 16-уровневые градиенты серого, RGB-градиенты для выявления Banding, сетка геометрии и тест субпиксельного рендеринга ClearType. |
-| **🔔 Системный трей и термозащита** | Фоновый мониторинг в трее Windows рядом с часами. Всплывающее предупреждение (Toast Notification) при перегреве процессора или видеокарты (> 85 °C). |
-| **📸 Карточка ПК (Share Config)** | Экспорт стильной графической 16:9 киберпанк-карточки ПК (PNG) для социальных сетей, а также готовый текст в форматах Markdown (Reddit, Discord) и BB-Code (4PDA, Overclockers). |
-| **🏆 Комплексный пакет бенчмарков** | Набор тестов с эталонной базой процессоров: <br>• **Memory Read / Write / Copy** (МБ/с)<br>• **Memory Latency** (нативное pointer-chasing в x86-64 коде, нс)<br>• **CPU Queen, PhotoWorxx, ZLib, AES, SHA3**<br>• **FPU Julia, Mandel, SinJulia**. |
-| **🔥 Стресс-тест стабильности** | Полнофункциональный **System Stability Test** с интерактивными графиками `pyqtgraph` и детектором термического троттлинга. |
-| **📑 Мастер отчетов** | Экспорт подробного диагностического отчета в интерактивный **HTML**, классический текстовый **TXT** или машиночитаемый **JSON**. |
+![Выбор диска и объёма данных для теста](docs/screenshots/v1.1.0/disk-test.png)
 
----
+![Окно вычислительного теста с выбором видеоадаптера](docs/screenshots/v1.1.0/gpu-test.png)
 
-### 🚀 Быстрый запуск
+**Ограничение версии 1.1.0.** В окне GPGPU можно выбрать видеоадаптер, но [вычисления выполняет NumPy](benchmarks/gpu_bench.py). Результаты не следует использовать как замер производительности выбранной видеокарты или её видеопамяти.
 
-#### 1. Клонирование репозитория
+</details>
+
+<details>
+<summary>Экспорт конфигурации в PNG, Markdown и BB-Code</summary>
+
+![Окно экспорта с предпросмотром карточки компьютера](docs/screenshots/v1.1.0/share.png)
+
+</details>
+
+## Другие возможности
+
+| Раздел | Что можно сделать |
+| --- | --- |
+| Оборудование | Посмотреть данные CPUID, кэшей, материнской платы, BIOS, модулей памяти, дисплеев, накопителей и сетевых адаптеров. |
+| Система | Изучить процессы, службы, автозагрузку, установленные программы, питание и состояние батареи. |
+| Производительность | Сравнить результаты тестов CPU и FPU, измерить скорость чтения, записи, копирования и задержку памяти. |
+| Накопители | Проверить последовательный и случайный доступ, IOPS и задержку. |
+| Стабильность и экран | Запустить стресс-тест с графиками или проверить монитор с помощью заливок, градиентов и сетки. |
+| Очистка | Проанализировать временные файлы и кэши, проверить выбранные категории перед удалением и просмотреть журнал. |
+| Отчёты | Сохранить отчёт в HTML, TXT или JSON. Для публикации конфигурации доступны PNG, Markdown и BB-Code. |
+
+## Горячие клавиши
+
+| Клавиши | Действие в приложении |
+| --- | --- |
+| Ctrl+K | Найти раздел |
+| Ctrl+C | Скопировать выделение в таблице |
+| F5 | Обновить текущий раздел |
+| F9 | Показать или скрыть HUD |
+| F11 | Открыть диагностику монитора |
+| Ctrl+D | Открыть CPUID |
+| Ctrl+T | Открыть окно стресс-теста |
+| Ctrl+Shift+C | Открыть раздел очистки |
+| Ctrl+R | Создать отчёт |
+| Ctrl+S | Открыть экспорт конфигурации |
+
+## Сборка
+
+Для запуска из исходников нужны Python и зависимости из [requirements.txt](requirements.txt). В [GitHub Actions](.github/workflows/build.yml) используется Python 3.11. Выполняйте команды в активированном виртуальном окружении.
+
 ```bash
 git clone https://github.com/nmazarov/XUiDa.git
 cd XUiDa
-```
-
-#### 2. Установка зависимостей
-```bash
-pip install -r requirements.txt
-```
-
-#### 3. Запуск приложения
-```bash
+python -m pip install -r requirements.txt
 python app.py
 ```
 
----
+Для запуска с демонстрационными данными задайте переменную окружения `XUIDA_DEMO_MODE=1` перед запуском. Для проверки интерфейса и сборки на целевой ОС выполните следующие команды.
 
-### 📦 Сборка дистрибутивов (Windows & Linux)
-
-#### Сборка исполняемого файла (PyInstaller)
-Скрипт кросс-платформенной сборки компилирует автономный бинарник:
 ```bash
+python -m unittest discover -s tests -v
 python build_exe.py
 ```
-- **Windows**: создаёт `dist/XUiDa64/XUiDa64.exe`
-- **Linux**: создаёт исполняемый ELF-файл `dist/XUiDa64/XUiDa64`
 
-#### Компиляция Windows-установщика (Inno Setup)
-```bash
-iscc installer/XUiDa64_Setup.iss
-```
-В результате генерируется официальный мастер установки `dist/XUiDa64-Setup-v1.1.0.exe`.
+PyInstaller создаёт папку `dist/XUiDa64`. В Windows запускайте `XUiDa64.exe`, в Linux — `XUiDa64`. Для создания установщика Windows после сборки выполните `iscc installer/XUiDa64_Setup.iss` с установленным Inno Setup.
 
-Все релизы и архивы автоматически компилируются и публикуются в [GitHub Actions](https://github.com/nmazarov/XUiDa/actions).
+При отправке тега вида `v1.1.0` GitHub Actions проверяет обе сборки и публикует установщик Windows, portable ZIP, Linux TAR.GZ и файл контрольных сумм.
 
----
+## English
 
-<a name="english-description"></a>
-## 🇬🇧 English Description
+**XUiDa64 Extreme Edition** is an open-source PC diagnostics and monitoring app for Windows and Linux x64. [Download v1.1.0](https://github.com/nmazarov/XUiDa/releases/tag/v1.1.0) as a Windows installer, portable Windows ZIP or Linux TAR.GZ. Extract the entire archive before launching the executable.
 
-**XUiDa64 Extreme Edition** is an advanced open-source system diagnostics, benchmarking, hardware monitoring, and stability stress-testing utility for Windows x64.
+The **Obsidian** update adds an interactive PC diagram, a new startup screen and SVG icons. Hover over the CPU, GPU, RAM, drive bay or fans for a 60-second history. Click to open the corresponding hardware view. The main chart compares CPU and GPU utilization over 1, 5 or 60 minutes.
 
-A modern, high-performance open-source diagnostic and benchmarking suite designed for PC enthusiasts, gamers, overclockers, and system administrators.
+Press **Ctrl+K** to find a section, **Ctrl+C** to copy read-only table data or **F9** to toggle the on-screen monitor. Use **Ctrl+R** for HTML, TXT or JSON reports and **Ctrl+S** to share a configuration as PNG, Markdown or BB-Code.
 
-### Highlights:
-- **Zero Drivers Required**: Uses native x86-64 machine code for direct `CPUID` instruction queries and memory latency pointer-chasing.
-- **Hardware Benchmarking Suite**: Tests Memory Read, Write, Copy, Latency, CPU Queen, PhotoWorxx, ZLib, AES, SHA3, and FPU Julia/Mandel with comparative bar charts vs modern reference CPUs.
-- **Storage Disk Benchmark**: Measures Sequential & Random 4K IOPS throughput and access latency.
-- **GPGPU Compute Benchmark**: Evaluates Single-Precision FP32, Double-Precision FP64, and VRAM memory transfer rate.
-- **Monitor Diagnostics**: Full-screen dead pixel locator, grayscale ramps, and color banding tests.
-- **Laptop Battery Wear Level**: Analyzes designed capacity vs full capacity and real-time discharge rate.
-- **System Tray & Thermal Alerts**: Windows taskbar tray icon with instant warnings when hardware exceeds 85 °C.
-- **Share PC Card Generator**: Exports a futuristic 16:9 PC specification graphic image and forum-ready Markdown/BBCode.
-- **Multi-Language Support**: Instant switching between Russian, English, German, and Chinese.
+Screenshots use demo data. Sensor availability varies by platform and hardware. Fan animation is illustrative without a chassis RPM sensor. The GPGPU panel currently uses NumPy and does not measure the selected GPU directly.
 
----
+## Лицензия
 
-### 📄 Лицензия
-
-Проект распространяется под свободной лицензией **MIT License**. Свободно для личного и коммерческого использования.
+[MIT](LICENSE)
