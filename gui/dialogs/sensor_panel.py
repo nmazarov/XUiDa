@@ -4,6 +4,7 @@ Always-on-top, draggable, frameless gaming HUD with click-through mode,
 opacity controls, snap-to-corner positioning, and live animated gauges.
 """
 
+import gui.icons as art
 import os
 from PyQt5.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QFrame, QPushButton,
@@ -24,9 +25,7 @@ class DesktopSensorPanel(QWidget):
         self.setAttribute(Qt.WA_TranslucentBackground)
         self.resize(270, 340)
 
-        icon_path = os.path.join(BASE_DIR, "assets", "icon.png")
-        if os.path.exists(icon_path):
-            self.setWindowIcon(QIcon(icon_path))
+        self.setWindowIcon(art.icon("brand"))
 
         self._drag_pos = QPoint()
         self.click_through = False
@@ -88,37 +87,42 @@ class DesktopSensorPanel(QWidget):
         header = QHBoxLayout()
         header.setSpacing(6)
 
-        title = QLabel("⚡ XUiDa64 HUD")
-        title.setStyleSheet("font-size: 11px; font-weight: bold; color: #00d2ff; letter-spacing: 1px;")
+        title = QLabel("XUiDa64 HUD")
+        title.setStyleSheet("font-size: 11px; font-weight: bold; color: #54e6bd; letter-spacing: 1px;")
+        header.addWidget(art.glyph("brand", 20))
         header.addWidget(title)
         header.addStretch()
 
         # Snap button
-        self.snap_btn = QPushButton("🎯")
+        self.snap_btn = QPushButton("")
+        art.decorate(self.snap_btn, "target", 13)
         self.snap_btn.setToolTip("Закрепить в углу экрана")
         self.snap_btn.setFixedSize(22, 20)
-        self.snap_btn.setStyleSheet("background: #192231; color: #00d2ff; border: 1px solid #28364a; border-radius: 4px; font-size: 11px;")
+        self.snap_btn.setStyleSheet("background: #192532; color: #54e6bd; border: 1px solid #28364a; border-radius: 4px; padding:0; font-size: 11px;")
         self.snap_btn.clicked.connect(self.snap_next_corner)
         header.addWidget(self.snap_btn)
 
         # Opacity button
-        self.op_btn = QPushButton("🌓")
+        self.op_btn = QPushButton("")
+        art.decorate(self.op_btn, "theme", 13)
         self.op_btn.setToolTip("Прозрачность HUD (95%, 85%, 70%, 50%)")
         self.op_btn.setFixedSize(22, 20)
-        self.op_btn.setStyleSheet("background: #192231; color: #cbd5e1; border: 1px solid #28364a; border-radius: 4px; font-size: 11px;")
+        self.op_btn.setStyleSheet("background: #192532; color: #cbd5e1; border: 1px solid #28364a; border-radius: 4px; padding:0; font-size: 11px;")
         self.op_btn.clicked.connect(self.cycle_opacity)
         header.addWidget(self.op_btn)
 
         # Click-through toggle (Gaming mode)
-        self.lock_btn = QPushButton("🎮")
+        self.lock_btn = QPushButton("")
+        art.decorate(self.lock_btn, "game", 13)
         self.lock_btn.setToolTip("Режим игры (клик насквозь). Для снятия нажмите F9 в приложении.")
         self.lock_btn.setFixedSize(22, 20)
-        self.lock_btn.setStyleSheet("background: #192231; color: #10b981; border: 1px solid #28364a; border-radius: 4px; font-size: 11px;")
+        self.lock_btn.setStyleSheet("background: #192532; color: #10b981; border: 1px solid #28364a; border-radius: 4px; padding:0; font-size: 11px;")
         self.lock_btn.clicked.connect(self.toggle_click_through)
         header.addWidget(self.lock_btn)
 
         # Close button
-        close_btn = QPushButton("×")
+        close_btn = QPushButton("")
+        art.decorate(close_btn, "close", 13)
         close_btn.setFixedSize(20, 20)
         close_btn.setStyleSheet("""
             QPushButton {
@@ -144,7 +148,7 @@ class DesktopSensorPanel(QWidget):
         layout.addWidget(sep)
 
         # 2. Metric Rows with Mini Bars
-        def create_metric_row(icon_label, default_text="--"):
+        def create_metric_row(symbol, icon_label, default_text="--"):
             row_v = QVBoxLayout()
             row_v.setSpacing(2)
 
@@ -153,6 +157,7 @@ class DesktopSensorPanel(QWidget):
             lbl.setStyleSheet("font-size: 11px; font-weight: bold; color: #cbd5e1;")
             val = QLabel(default_text)
             val.setStyleSheet("font-size: 11px; font-weight: bold; color: #ffffff;")
+            top_h.addWidget(art.glyph(symbol, 14))
             top_h.addWidget(lbl)
             top_h.addStretch()
             top_h.addWidget(val)
@@ -169,28 +174,29 @@ class DesktopSensorPanel(QWidget):
             return val, bar
 
         # CPU
-        self.lbl_cpu, self.bar_cpu = create_metric_row("⚡ ЦП (Процессор)")
+        self.lbl_cpu, self.bar_cpu = create_metric_row("cpu", "ЦП (Процессор)")
         # GPU
-        self.lbl_gpu, self.bar_gpu = create_metric_row("🎮 GPU (Видеокарта)")
+        self.lbl_gpu, self.bar_gpu = create_metric_row("gpu", "GPU (Видеокарта)")
         # RAM
-        self.lbl_ram, self.bar_ram = create_metric_row("🧠 ОЗУ (Память)")
+        self.lbl_ram, self.bar_ram = create_metric_row("ram", "ОЗУ (Память)")
 
         # Secondary compact rows without bars
-        def create_compact_row(label):
+        def create_compact_row(symbol, label):
             h = QHBoxLayout()
             lbl = QLabel(label)
             lbl.setStyleSheet("font-size: 11px; color: #94a3b8;")
             val = QLabel("--")
             val.setStyleSheet("font-size: 11px; font-weight: bold; color: #ffffff;")
+            h.addWidget(art.glyph(symbol, 14))
             h.addWidget(lbl)
             h.addStretch()
             h.addWidget(val)
             layout.addLayout(h)
             return val
 
-        self.lbl_gpu_fan = create_compact_row("❄️ Вентиляторы GPU:")
-        self.lbl_power = create_compact_row("⚡ Энергопотребление:")
-        self.lbl_network = create_compact_row("🌐 Сеть (↓/↑):")
+        self.lbl_gpu_fan = create_compact_row("fan", "Вентиляторы GPU:")
+        self.lbl_power = create_compact_row("power", "Энергопотребление:")
+        self.lbl_network = create_compact_row("network", "Сеть (↓/↑):")
 
         # Bottom hint label
         self.hint_lbl = QLabel("F9: Показать/Скрыть  |  Drag: Перемещение")
@@ -237,11 +243,11 @@ class DesktopSensorPanel(QWidget):
         self.click_through = not self.click_through
         if self.click_through:
             self.setAttribute(Qt.WA_TransparentForMouseEvents, True)
-            self.lock_btn.setStyleSheet("background: #238636; color: #ffffff; border: 1px solid #3fb950; border-radius: 4px; font-size: 11px;")
-            self.hint_lbl.setText("🎮 Режим игры: клик насквозь активен (F9 для выхода)")
+            self.lock_btn.setStyleSheet("background: #238636; color: #ffffff; border: 1px solid #3fb950; border-radius: 4px; padding:0; font-size: 11px;")
+            self.hint_lbl.setText("Режим игры: клик насквозь активен (F9 для выхода)")
         else:
             self.setAttribute(Qt.WA_TransparentForMouseEvents, False)
-            self.lock_btn.setStyleSheet("background: #192231; color: #10b981; border: 1px solid #28364a; border-radius: 4px; font-size: 11px;")
+            self.lock_btn.setStyleSheet("background: #192532; color: #10b981; border: 1px solid #28364a; border-radius: 4px; padding:0; font-size: 11px;")
             self.hint_lbl.setText("F9: Показать/Скрыть  |  Drag: Перемещение")
 
     def update_telemetry(self):

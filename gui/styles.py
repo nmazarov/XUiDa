@@ -2,19 +2,19 @@
 XUiDa64 - Modern UI Themes & QSS Stylesheets
 Crafted in accordance with Benji Taylor / Stageshow Design Engineering principles:
 - Restraint: clean surface hierarchy, 5 distinct tonal inks, 1 primary accent.
-- Depth through surface elevation (dark obsidian #0b0e14 -> #121722 -> #161c28 -> #1e2637).
+- Depth through surface elevation (dark obsidian #0b0f15 -> #121722 -> #161c28 -> #1e2637).
 - Ultra-refined 1px hairline borders without redundant tonal boxes.
 - Crisp typography (Segoe UI Variable Text) with high-contrast readable labels.
 - Balanced 8-12px gutters and consistent 8-10px border radii.
 """
 
 # Base canvas & surface hierarchy tokens
-BG_COLOR = "#0b0e14"       # Deep canvas
-BG_SURFACE = "#10141d"     # Sidebar & header bars
-CARD_BG = "#151b26"        # Interactive cards & panels
+BG_COLOR = "#0b0f15"       # Deep canvas
+BG_SURFACE = "#101720"     # Sidebar & header bars
+CARD_BG = "#121923"        # Interactive cards & panels
 CARD_BG_HOVER = "#1c2433"  # Hovered elevation
-BORDER_COLOR = "#222c3d"   # Hairline subtle border
-BORDER_FOCUS = "#38bdf8"   # Electric cyan focus ring
+BORDER_COLOR = "#293745"   # Hairline subtle border
+BORDER_FOCUS = "#54e6bd"   # Electric cyan focus ring
 
 # Text & ink tokens
 TEXT_PRIMARY = "#f8fafc"   # High contrast crisp white
@@ -22,13 +22,14 @@ TEXT_SECONDARY = "#94a3b8" # Soft legible slate
 TEXT_MUTED = "#64748b"     # Subtle metadata captions
 
 # Semantic accent tokens
-ACCENT_BLUE = "#38bdf8"    # Primary electric cyan
+ACCENT_BLUE = "#54e6bd"    # Primary electric cyan
 ACCENT_GREEN = "#10b981"   # Health, success, optimal
 ACCENT_AMBER = "#f59e0b"   # Warning, medium load
 ACCENT_RED = "#ef4444"     # Danger, purge, thermal alert
 ACCENT_PURPLE = "#a855f7"  # System, telemetry
-SELECTION_COLOR = "#2563eb" # Focused active pill
+SELECTION_COLOR = "#146b5d" # Focused active pill
 
+from gui.icons import ROOT
 from PyQt5.QtGui import QPalette, QColor
 
 def apply_dark_palette(app):
@@ -173,7 +174,7 @@ QTreeWidget::item:hover {{
 }}
 
 QTreeWidget::item:selected {{
-    background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #1d4ed8, stop:1 #2563eb);
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #116759, stop:1 #157963);
     color: #ffffff;
     font-weight: 600;
 }}
@@ -194,7 +195,7 @@ QTableWidget {{
 QTableWidget::item {{
     background-color: {BG_COLOR};
     color: #f1f5f9;
-    padding: 7px 12px;
+    padding: 2px 10px;
     border: none;
     font-size: 12px;
 }}
@@ -244,7 +245,7 @@ QLineEdit:focus, QTextEdit:focus {{
 
 /* Push Buttons */
 QPushButton {{
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #10b981, stop:1 #059669);
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #147864, stop:1 #106656);
     color: #ffffff;
     font-weight: 600;
     font-size: 12px;
@@ -338,13 +339,13 @@ QProgressBar {{
 }}
 
 QProgressBar::chunk {{
-    background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #2563eb, stop:1 #00d2ff);
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #146b5d, stop:1 #54e6bd);
     border-radius: 5px;
 }}
 
 /* Status Bar - Obsidian Telemetry Dock */
 QStatusBar {{
-    background-color: #0b0e14;
+    background-color: #0b0f15;
     color: {TEXT_SECONDARY};
     border-top: 1px solid #161e2b;
     min-height: 36px;
@@ -415,10 +416,20 @@ QCheckBox::indicator:hover {{
 }}
 
 QCheckBox::indicator:checked {{
-    background-color: {ACCENT_BLUE};
+    background-color: #174e43;
     border-color: {ACCENT_BLUE};
-    image: none;
+    image: url("{(ROOT / 'check.svg').as_posix()}");
 }}
+"""
+
+DARK_THEME += """
+QTabWidget::pane {border:1px solid #293745; background:#121923; border-radius:8px;}
+QTabBar::tab {background:#121923; color:#afbed1; padding:9px 14px; border-bottom:2px solid #293745;}
+QTabBar::tab:selected {background:#172a2d;color:#62ebc9;border-bottom:2px solid #54e6bd;}
+QTabBar::tab:hover {color:#ffffff;}
+QToolTip {color:#eef5fc; background:#192534; border:1px solid #3c5166; padding:5px;}
+QPushButton:disabled {background:#1b2634;color:#8395a9;border:1px solid #324153;}
+QMenu::icon {padding-left:6px;}
 """
 
 CLASSIC_THEME = """

@@ -3,6 +3,7 @@ XUiDa64 - System Stability Test & Stress Testing Dialog
 Features real-time pyqtgraph telemetry charts, multi-threaded stress engine, thermal throttling alerts, and multi-language support.
 """
 
+import gui.icons as art
 from PyQt5.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QLabel, QCheckBox, QPushButton,
     QFrame, QMessageBox
@@ -48,7 +49,7 @@ class StressTestDialog(QDialog):
         # 1. Throttling Status Banner
         self.banner = QFrame()
         self.banner.setObjectName("statusBanner")
-        self.banner.setStyleSheet("background-color: #1f6feb; border: 1px solid #388bfd; border-radius: 6px; padding: 6px;")
+        self.banner.setStyleSheet("background-color: #187965; border: 1px solid #388bfd; border-radius: 6px; padding: 6px;")
         b_layout = QHBoxLayout(self.banner)
         b_layout.setContentsMargins(12, 6, 12, 6)
 
@@ -87,7 +88,7 @@ class StressTestDialog(QDialog):
         layout.addLayout(opts_box)
 
         # 3. Real-Time Graphs (pyqtgraph)
-        pg.setConfigOption('background', '#141a24')
+        pg.setConfigOption('background', '#101720')
         pg.setConfigOption('foreground', '#ffffff')
 
         is_ru = (I18N.get_language() == "ru")
@@ -103,7 +104,7 @@ class StressTestDialog(QDialog):
         self.plot_temp.addLegend(offset=(10, 10))
 
         self.curve_cpu_temp = self.plot_temp.plot(pen=pg.mkPen(color='#f1e05a', width=2), name=cpu_t_name)
-        self.curve_gpu_temp = self.plot_temp.plot(pen=pg.mkPen(color='#58a6ff', width=2), name=gpu_t_name)
+        self.curve_gpu_temp = self.plot_temp.plot(pen=pg.mkPen(color='#54e6bd', width=2), name=gpu_t_name)
         
         # Throttling limit line (95°C)
         limit_pen = pg.mkPen(color='#da3633', width=1, style=Qt.DashLine)
@@ -122,16 +123,19 @@ class StressTestDialog(QDialog):
         bottom_bar = QHBoxLayout()
 
         self.start_btn = QPushButton(_t("stress_start"))
+        art.decorate(self.start_btn, "play", 16)
         self.start_btn.clicked.connect(self.start_test)
         bottom_bar.addWidget(self.start_btn)
 
         self.stop_btn = QPushButton(_t("stress_stop"))
+        art.decorate(self.stop_btn, "stop", 16)
         self.stop_btn.setObjectName("dangerBtn")
         self.stop_btn.setEnabled(False)
         self.stop_btn.clicked.connect(self.stop_test)
         bottom_bar.addWidget(self.stop_btn)
 
         self.clear_btn = QPushButton(_t("stress_clear"))
+        art.decorate(self.clear_btn, "trash", 16)
         self.clear_btn.setObjectName("secondaryBtn")
         self.clear_btn.clicked.connect(self.clear_data)
         bottom_bar.addWidget(self.clear_btn)
@@ -139,10 +143,11 @@ class StressTestDialog(QDialog):
         bottom_bar.addStretch()
 
         self.cur_stats_lbl = QLabel("CPU: -- °C | GPU: -- °C | Load: -- %")
-        self.cur_stats_lbl.setStyleSheet("font-weight: bold; color: #58a6ff;")
+        self.cur_stats_lbl.setStyleSheet("font-weight: bold; color: #54e6bd;")
         bottom_bar.addWidget(self.cur_stats_lbl)
 
         close_btn = QPushButton(_t("stress_close"))
+        art.decorate(close_btn, "close", 16)
         close_btn.setObjectName("secondaryBtn")
         close_btn.clicked.connect(self.close)
         bottom_bar.addWidget(close_btn)

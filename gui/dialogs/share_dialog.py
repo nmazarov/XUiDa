@@ -3,6 +3,7 @@ XUiDa64 - Share PC Specification Dialog & Card Generator
 Generates high-resolution 16:9 cyberpunk PC spec graphic cards and forum-ready Markdown/BBCode.
 """
 
+import gui.icons as art
 import os
 from PIL import Image, ImageDraw, ImageFont
 from PyQt5.QtWidgets import (
@@ -29,13 +30,11 @@ class ShareConfigDialog(QDialog):
         self.resize(880, 680)
         self.setMinimumSize(780, 600)
 
-        icon_path = os.path.join(BASE_DIR, "assets", "icon.png")
-        if os.path.exists(icon_path):
-            self.setWindowIcon(QIcon(icon_path))
+        self.setWindowIcon(art.icon("brand"))
 
         self.setStyleSheet("""
             QDialog {
-                background-color: #141a24;
+                background-color: #101720;
                 color: #ffffff;
             }
             QLabel {
@@ -44,7 +43,7 @@ class ShareConfigDialog(QDialog):
             }
             QTabWidget::pane {
                 border: 1px solid #2a364a;
-                background: #141a24;
+                background: #101720;
                 border-radius: 6px;
             }
             QTabBar::tab {
@@ -56,8 +55,8 @@ class ShareConfigDialog(QDialog):
                 border-top-right-radius: 6px;
             }
             QTabBar::tab:selected {
-                background: #141a24;
-                color: #58a6ff;
+                background: #101720;
+                color: #54e6bd;
                 font-weight: bold;
                 border: 1px solid #2a364a;
                 border-bottom: none;
@@ -129,8 +128,8 @@ class ShareConfigDialog(QDialog):
         layout.setContentsMargins(20, 18, 20, 18)
         layout.setSpacing(12)
 
-        title_lbl = QLabel("📸 Экспорт спецификации компьютера (Share PC Configuration)")
-        title_lbl.setStyleSheet("font-size: 16px; font-weight: bold; color: #58a6ff;")
+        title_lbl = QLabel("Экспорт спецификации компьютера (Share PC Configuration)")
+        title_lbl.setStyleSheet("font-size: 16px; font-weight: bold; color: #54e6bd;")
         layout.addWidget(title_lbl)
 
         tabs = QTabWidget()
@@ -148,13 +147,15 @@ class ShareConfigDialog(QDialog):
         t1_layout.addWidget(self.preview_lbl, 1)
 
         btn_row = QHBoxLayout()
-        self.btn_save_png = AnimatedPushButton("💾 Сохранить изображение (PNG)", is_primary=True)
+        self.btn_save_png = AnimatedPushButton("Сохранить изображение (PNG)", is_primary=True)
+        art.decorate(self.btn_save_png, "save", 16)
         self.btn_save_png.setFixedHeight(36)
         self.btn_save_png.setMinimumWidth(240)
         self.btn_save_png.clicked.connect(self._save_image)
         btn_row.addWidget(self.btn_save_png)
 
-        self.btn_copy_img = AnimatedPushButton("📋 Скопировать картинку в буфер", is_primary=False)
+        self.btn_copy_img = AnimatedPushButton("Скопировать картинку в буфер", is_primary=False)
+        art.decorate(self.btn_copy_img, "copy", 16)
         self.btn_copy_img.setFixedHeight(36)
         self.btn_copy_img.setMinimumWidth(240)
         self.btn_copy_img.clicked.connect(self._copy_image_clipboard)
@@ -162,7 +163,7 @@ class ShareConfigDialog(QDialog):
 
         btn_row.addStretch()
         t1_layout.addLayout(btn_row)
-        tabs.addTab(tab_card, "🎨 Графическая карточка (PNG)")
+        tabs.addTab(tab_card, art.icon("picture"), "Графическая карточка (PNG)")
 
         # TAB 2: Markdown (Reddit / Discord)
         tab_md = QWidget()
@@ -171,14 +172,16 @@ class ShareConfigDialog(QDialog):
         t2_layout.setSpacing(8)
 
         self.md_text = QTextEdit()
+        self.md_text.setReadOnly(True)
         self.md_text.setPlainText(self._get_markdown())
         t2_layout.addWidget(self.md_text)
 
-        btn_copy_md = AnimatedPushButton("📋 Скопировать Markdown в буфер", is_primary=True)
+        btn_copy_md = AnimatedPushButton("Скопировать Markdown в буфер", is_primary=True)
+        art.decorate(btn_copy_md, "copy", 16)
         btn_copy_md.setFixedHeight(36)
         btn_copy_md.clicked.connect(lambda: self._copy_text(self.md_text.toPlainText()))
         t2_layout.addWidget(btn_copy_md)
-        tabs.addTab(tab_md, "📝 Markdown (Discord / Reddit)")
+        tabs.addTab(tab_md, art.icon("report"), "Markdown (Discord / Reddit)")
 
         # TAB 3: BB-Code (Форумы 4PDA / Overclockers)
         tab_bb = QWidget()
@@ -187,14 +190,16 @@ class ShareConfigDialog(QDialog):
         t3_layout.setSpacing(8)
 
         self.bb_text = QTextEdit()
+        self.bb_text.setReadOnly(True)
         self.bb_text.setPlainText(self._get_bbcode())
         t3_layout.addWidget(self.bb_text)
 
-        btn_copy_bb = AnimatedPushButton("📋 Скопировать BB-Code в буфер", is_primary=True)
+        btn_copy_bb = AnimatedPushButton("Скопировать BB-Code в буфер", is_primary=True)
+        art.decorate(btn_copy_bb, "copy", 16)
         btn_copy_bb.setFixedHeight(36)
         btn_copy_bb.clicked.connect(lambda: self._copy_text(self.bb_text.toPlainText()))
         t3_layout.addWidget(btn_copy_bb)
-        tabs.addTab(tab_bb, "💬 BB-Code (Форумы 4PDA)")
+        tabs.addTab(tab_bb, art.icon("code"), "BB-Code (Форумы 4PDA)")
 
         layout.addWidget(tabs)
 
@@ -202,7 +207,7 @@ class ShareConfigDialog(QDialog):
         self._generate_card_image()
 
     def _get_markdown(self):
-        return f"""### 🚀 Спецификация ПК | XUiDa64 Extreme Edition
+        return f"""### Спецификация ПК | XUiDa64 Extreme Edition
 - **Процессор:** {self.cpu_name} ({self.cpu_cores}, {self.cpu_clock})
 - **Материнская плата:** {self.mb_name} (BIOS: {self.bios_ver})
 - **Оперативная память:** {self.ram_total} ({self.ram_type})
@@ -329,8 +334,8 @@ class ShareConfigDialog(QDialog):
         qim = QImage(data, self.generated_pil_img.size[0], self.generated_pil_img.size[1], QImage.Format_RGBA8888)
         pix = QPixmap.fromImage(qim)
         QApplication.clipboard().setPixmap(pix)
-        QMessageBox.information(self, "Буфер обмена", "✅ Изображение карточки скопировано в буфер обмена!")
+        QMessageBox.information(self, "Буфер обмена", "Изображение карточки скопировано в буфер обмена!")
 
     def _copy_text(self, text):
         QApplication.clipboard().setText(text)
-        QMessageBox.information(self, "Буфер обмена", "✅ Текст скопирован в буфер обмена!")
+        QMessageBox.information(self, "Буфер обмена", "Текст скопирован в буфер обмена!")

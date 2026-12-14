@@ -3,6 +3,7 @@ XUiDa64 - Main Application Window
 Recreates iconic AIDA64 interface with responsive category switching, live telemetry, and instant multi-language translation.
 """
 
+import gui.icons as art
 import os
 import webbrowser
 import time
@@ -17,6 +18,8 @@ from PyQt5.QtGui import QIcon, QFont, QPixmap, QColor
 
 from core.i18n import I18N, _t
 from gui.styles import DARK_THEME, CLASSIC_THEME
+from gui.views.dashboard import Dashboard
+from PyQt5.QtWidgets import QLineEdit, QShortcut, QPushButton
 from gui.tree_nav import NavigationTree
 from gui.views.summary_view import SummaryView
 from gui.views.table_view import PropertyTableView
@@ -48,7 +51,7 @@ from core.software_info import SoftwareInfo
 from core.sensors import Sensors
 
 class MainWindow(QMainWindow):
-    def __init__(self):
+    def __init__(self, progress=None):
         super().__init__()
         self.setWindowTitle(_t("app_title"))
         self.resize(1200, 800)
@@ -56,9 +59,7 @@ class MainWindow(QMainWindow):
 
         # Set Application Icon
         base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        icon_path = os.path.join(base_dir, "assets", "icon.png")
-        if os.path.exists(icon_path):
-            self.setWindowIcon(QIcon(icon_path))
+        self.setWindowIcon(art.icon("brand"))
 
         self.dark_mode = True
         self.setStyleSheet(DARK_THEME)
@@ -68,7 +69,13 @@ class MainWindow(QMainWindow):
 
         # Build UI Elements
         self._init_menu_and_toolbar()
+        self.toolbar.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
+        self.toolbar.hide()
+        if progress:
+            progress(45, "Сведения об оборудовании", "Hardware information")
         self._init_central_ui()
+        if progress:
+            progress(85, "Подключение телеметрии", "Initializing telemetry")
         self._init_status_bar()
         self._init_system_tray()
 
@@ -79,6 +86,7 @@ class MainWindow(QMainWindow):
         self.status_timer = QTimer(self)
         self.status_timer.timeout.connect(self._update_status_bar)
         self.status_timer.start(1500)
+        QTimer.singleShot(0, self._update_status_bar)
 
         I18N.register_listener(self.on_language_changed)
 
@@ -88,64 +96,64 @@ class MainWindow(QMainWindow):
 
         # File Menu
         self.file_menu = self.menu_bar.addMenu(_t("menu_file"))
-        self.act_report = self.file_menu.addAction(_t("act_report"))
+        self.act_report = self.file_menu.addAction(art.icon("report"), _t("act_report"))
         self.act_report.setShortcut("Ctrl+R")
         self.act_report.triggered.connect(self.open_report_wizard)
 
-        self.act_refresh = self.file_menu.addAction(_t("act_refresh"))
+        self.act_refresh = self.file_menu.addAction(art.icon("refresh"), _t("act_refresh"))
         self.act_refresh.setShortcut("F5")
         self.act_refresh.triggered.connect(self.refresh_current_view)
 
         self.file_menu.addSeparator()
-        self.act_exit = self.file_menu.addAction(_t("act_exit"))
+        self.act_exit = self.file_menu.addAction(art.icon("exit"), _t("act_exit"))
         self.act_exit.setShortcut("Alt+F4")
         self.act_exit.triggered.connect(self.close)
 
         # View Menu
         self.view_menu = self.menu_bar.addMenu(_t("menu_view"))
-        self.act_osd = self.view_menu.addAction(_t("act_osd"))
+        self.act_osd = self.view_menu.addAction(art.icon("screen"), _t("act_osd"))
         self.act_osd.setShortcut("F9")
         self.act_osd.triggered.connect(self.toggle_sensor_panel)
 
-        self.act_osd_gaming = self.view_menu.addAction("🎮 Режим игры (клик сквозь OSD)")
+        self.act_osd_gaming = self.view_menu.addAction(art.icon("game"), "Режим игры (клик сквозь OSD)")
         self.act_osd_gaming.setCheckable(True)
         self.act_osd_gaming.triggered.connect(self.toggle_osd_gaming_mode)
 
-        self.act_theme = self.view_menu.addAction(_t("act_theme"))
+        self.act_theme = self.view_menu.addAction(art.icon("theme"), _t("act_theme"))
         self.act_theme.triggered.connect(self.toggle_theme)
 
         # Tools Menu
         self.tools_menu = self.menu_bar.addMenu(_t("menu_tools"))
-        self.act_cpuid = self.tools_menu.addAction(_t("act_cpuid"))
+        self.act_cpuid = self.tools_menu.addAction(art.icon("cpu"), _t("act_cpuid"))
         self.act_cpuid.setShortcut("Ctrl+D")
         self.act_cpuid.triggered.connect(self.open_cpuid)
 
-        self.act_stress = self.tools_menu.addAction(_t("act_stress"))
+        self.act_stress = self.tools_menu.addAction(art.icon("stress"), _t("act_stress"))
         self.act_stress.setShortcut("Ctrl+T")
         self.act_stress.triggered.connect(self.open_stress_test)
 
-        self.act_bench = self.tools_menu.addAction(_t("act_bench"))
+        self.act_bench = self.tools_menu.addAction(art.icon("benchmark"), _t("act_bench"))
         self.act_bench.triggered.connect(lambda: self._select_tree_item("Memory Read"))
 
         self.tools_menu.addSeparator()
 
-        self.act_disk_bench = self.tools_menu.addAction(_t("act_disk_bench"))
+        self.act_disk_bench = self.tools_menu.addAction(art.icon("disk"), _t("act_disk_bench"))
         self.act_disk_bench.triggered.connect(self.open_disk_bench)
 
-        self.act_gpu_bench = self.tools_menu.addAction(_t("act_gpu_bench"))
+        self.act_gpu_bench = self.tools_menu.addAction(art.icon("gpu"), _t("act_gpu_bench"))
         self.act_gpu_bench.triggered.connect(self.open_gpu_bench)
 
-        self.act_monitor_diag = self.tools_menu.addAction(_t("act_monitor_diag"))
+        self.act_monitor_diag = self.tools_menu.addAction(art.icon("screen"), _t("act_monitor_diag"))
         self.act_monitor_diag.setShortcut("F11")
         self.act_monitor_diag.triggered.connect(self.open_monitor_diag)
 
         self.tools_menu.addSeparator()
 
-        self.act_cleaner = self.tools_menu.addAction(_t("act_cleaner"))
+        self.act_cleaner = self.tools_menu.addAction(art.icon("clean"), _t("act_cleaner"))
         self.act_cleaner.setShortcut("Ctrl+Shift+C")
         self.act_cleaner.triggered.connect(lambda: self._select_tree_item("System Cleaner"))
 
-        self.act_share = self.tools_menu.addAction(_t("act_share"))
+        self.act_share = self.tools_menu.addAction(art.icon("share"), _t("act_share"))
         self.act_share.setShortcut("Ctrl+S")
         self.act_share.triggered.connect(self.open_share_dialog)
 
@@ -155,15 +163,15 @@ class MainWindow(QMainWindow):
         self.lang_group.setExclusive(True)
 
         languages = [
-            ("🇷🇺 Русский", "ru"),
-            ("🇬🇧 English", "en"),
-            ("🇩🇪 Deutsch", "de"),
-            ("🇨🇳 简体中文", "zh")
+            ("Русский", "ru"),
+            ("English", "en"),
+            ("Deutsch", "de"),
+            ("简体中文", "zh")
         ]
 
         curr_lang = I18N.get_language()
         for label, code in languages:
-            act = self.lang_menu.addAction(label)
+            act = self.lang_menu.addAction(art.icon("language"), label)
             act.setCheckable(True)
             if code == curr_lang:
                 act.setChecked(True)
@@ -172,53 +180,55 @@ class MainWindow(QMainWindow):
 
         # Help Menu
         self.help_menu = self.menu_bar.addMenu(_t("menu_help"))
-        self.act_git = self.help_menu.addAction(_t("act_github"))
+        self.act_git = self.help_menu.addAction(art.icon("code"), _t("act_github"))
         self.act_git.triggered.connect(lambda: webbrowser.open("https://github.com"))
 
-        self.act_about = self.help_menu.addAction(_t("act_about"))
+        self.act_about = self.help_menu.addAction(art.icon("info"), _t("act_about"))
         self.act_about.triggered.connect(self.open_about)
 
         # 2. Main ToolBar
         self.toolbar = QToolBar("Main Controls")
+        self.toolbar.toggleViewAction().setIcon(art.icon("layers"))
+        self.view_menu.addAction(self.toolbar.toggleViewAction())
         self.toolbar.setMovable(False)
         self.addToolBar(self.toolbar)
 
-        self.btn_rep = self.toolbar.addAction(_t("tb_report"))
+        self.btn_rep = self.toolbar.addAction(art.icon("report"), _t("tb_report"))
         self.btn_rep.triggered.connect(self.open_report_wizard)
 
-        self.btn_cpuid = self.toolbar.addAction(_t("tb_cpuid"))
+        self.btn_cpuid = self.toolbar.addAction(art.icon("cpu"), _t("tb_cpuid"))
         self.btn_cpuid.triggered.connect(self.open_cpuid)
 
-        self.btn_stress = self.toolbar.addAction(_t("tb_stress"))
+        self.btn_stress = self.toolbar.addAction(art.icon("stress"), _t("tb_stress"))
         self.btn_stress.triggered.connect(self.open_stress_test)
 
-        self.btn_bench = self.toolbar.addAction(_t("tb_benchmarks"))
+        self.btn_bench = self.toolbar.addAction(art.icon("benchmark"), _t("tb_benchmarks"))
         self.btn_bench.triggered.connect(lambda: self._select_tree_item("Memory Read"))
 
-        self.btn_disk = self.toolbar.addAction(_t("tb_disk_bench"))
+        self.btn_disk = self.toolbar.addAction(art.icon("disk"), _t("tb_disk_bench"))
         self.btn_disk.triggered.connect(self.open_disk_bench)
 
-        self.btn_gpu = self.toolbar.addAction(_t("tb_gpu_bench"))
+        self.btn_gpu = self.toolbar.addAction(art.icon("gpu"), _t("tb_gpu_bench"))
         self.btn_gpu.triggered.connect(self.open_gpu_bench)
 
-        self.btn_mon = self.toolbar.addAction(_t("tb_monitor"))
+        self.btn_mon = self.toolbar.addAction(art.icon("screen"), _t("tb_monitor"))
         self.btn_mon.triggered.connect(self.open_monitor_diag)
 
-        self.btn_cleaner = self.toolbar.addAction(_t("tb_cleaner"))
+        self.btn_cleaner = self.toolbar.addAction(art.icon("clean"), _t("tb_cleaner"))
         self.btn_cleaner.triggered.connect(lambda: self._select_tree_item("System Cleaner"))
 
-        self.btn_osd = self.toolbar.addAction(_t("tb_sensor_osd"))
+        self.btn_osd = self.toolbar.addAction(art.icon("screen"), _t("tb_sensor_osd"))
         self.btn_osd.triggered.connect(self.toggle_sensor_panel)
 
-        self.btn_share = self.toolbar.addAction(_t("tb_share"))
+        self.btn_share = self.toolbar.addAction(art.icon("share"), _t("tb_share"))
         self.btn_share.triggered.connect(self.open_share_dialog)
 
         self.toolbar.addSeparator()
 
-        self.btn_ref = self.toolbar.addAction(_t("tb_refresh"))
+        self.btn_ref = self.toolbar.addAction(art.icon("refresh"), _t("tb_refresh"))
         self.btn_ref.triggered.connect(self.refresh_current_view)
 
-        self.btn_theme = self.toolbar.addAction(_t("tb_theme"))
+        self.btn_theme = self.toolbar.addAction(art.icon("theme"), _t("tb_theme"))
         self.btn_theme.triggered.connect(self.toggle_theme)
 
     def _init_central_ui(self):
@@ -232,33 +242,36 @@ class MainWindow(QMainWindow):
         sidebar_layout.setSpacing(6)
 
         # Brand Logo Header
-        logo_frame = QFrame()
-        logo_frame.setStyleSheet("""
-            QFrame {
-                background-color: #19212e;
-                border: 1px solid #2a364a;
-                border-radius: 6px;
-                padding: 4px;
-            }
-        """)
-        logo_layout = QHBoxLayout(logo_frame)
-        logo_layout.setContentsMargins(6, 4, 6, 4)
-
-        logo_label = QLabel()
-        base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        logo_path = os.path.join(base_dir, "assets", "logo_small.png")
-        if os.path.exists(logo_path):
-            pix = QPixmap(logo_path)
-            logo_label.setPixmap(pix.scaledToWidth(220, Qt.SmoothTransformation))
-            logo_label.setAlignment(Qt.AlignCenter)
-        logo_layout.addWidget(logo_label)
-        sidebar_layout.addWidget(logo_frame)
+        logo = QHBoxLayout()
+        logo.addWidget(art.glyph("brand", 36))
+        brand = QLabel("XUiDa64")
+        brand.setStyleSheet("font-size:23px;font-weight:700;padding:8px;")
+        logo.addWidget(brand,1)
+        sidebar_layout.addLayout(logo)
+        self.search = QLineEdit()
+        self.search.addAction(art.icon("search"), QLineEdit.LeadingPosition)
+        clear = self.search.addAction(art.icon("close"), QLineEdit.TrailingPosition)
+        clear.triggered.connect(self.search.clear)
+        clear.setVisible(False)
+        self.search.textChanged.connect(lambda text: clear.setVisible(bool(text)))
+        self.search.textChanged.connect(self.filter_tree)
+        self.search.returnPressed.connect(self.open_match)
+        QShortcut("Ctrl+K", self, activated=self.search.setFocus)
+        sidebar_layout.addWidget(self.search)
+        self.home_btn = QPushButton()
+        art.decorate(self.home_btn, "home", 16)
+        self.home_btn.toggled.connect(lambda active: self.home_btn.setIcon(art.icon('home', '#0c3931' if active else art.MINT)))
+        self.home_btn.setCheckable(True)
+        self.home_btn.setStyleSheet("QPushButton {background:#16222e;color:#b6cadd;text-align:left;padding:9px;border-radius:7px;} QPushButton:checked {background:#54e6bd;color:#081d19;font-weight:600;}")
+        self.home_btn.clicked.connect(self.home)
+        sidebar_layout.addWidget(self.home_btn)
+        self.sidebar_language(I18N.get_language())
 
         # Navigation Tree (collapsible accordion)
         self.tree = NavigationTree()
         sidebar_layout.addWidget(self.tree)
 
-        sidebar.setMinimumWidth(280)
+        sidebar.setMinimumWidth(205)
         sidebar.setMaximumWidth(360)
         splitter.addWidget(sidebar)
 
@@ -280,11 +293,52 @@ class MainWindow(QMainWindow):
         self.stack.addWidget(self.benchmark_view)   # 4
         self.stack.addWidget(self.cleaner_view)     # 5
 
+        self.dashboard = Dashboard(self.summary_view, self._select_tree_item,
+                                   lambda: self._select_tree_item("Summary"))
+        self.stack.addWidget(self.dashboard)
+        self.stack.currentChanged.connect(lambda _: self.home_btn.setChecked(self.stack.currentWidget() == self.dashboard))
+        self.tree.setCurrentItem(None)
+        self.stack.setCurrentWidget(self.dashboard)
         splitter.addWidget(self.stack)
         splitter.setStretchFactor(1, 4)
-        splitter.setSizes([285, 915])
+        splitter.setSizes([255, 945])
 
         self.setCentralWidget(splitter)
+
+    def sidebar_language(self, lang):
+        self.toolbar.setWindowTitle("Панель инструментов" if lang=="ru" else "Toolbar")
+        self.search.setPlaceholderText("Поиск  ·  Ctrl+K" if lang=="ru" else "Search  ·  Ctrl+K")
+        self.home_btn.setText("Обзор" if lang=="ru" else "Overview")
+
+    def home(self):
+        self.home_btn.setChecked(True)
+        self.search.clear()
+        self.tree.setCurrentItem(None)
+        self.stack.setCurrentWidget(self.dashboard)
+
+    def filter_tree(self, text):
+        query = text.strip().casefold()
+        for i in range(self.tree.topLevelItemCount()):
+            group = self.tree.topLevelItem(i)
+            matches = False
+            for j in range(group.childCount()):
+                child = group.child(j)
+                match = query in (child.text(0)+" "+str(child.data(0, Qt.UserRole))).casefold()
+                child.setHidden(not match)
+                matches |= match
+            group.setHidden(not matches)
+            group.setExpanded(matches if query else bool(self.tree.currentItem() and group == self.tree.currentItem().parent()))
+
+    def open_match(self):
+        for i in range(self.tree.topLevelItemCount()):
+            group = self.tree.topLevelItem(i)
+            for j in range(group.childCount()):
+                item = group.child(j)
+                if not item.isHidden():
+                    self.tree.setCurrentItem(item)
+                    self.search.clear()
+                    self.tree.setFocus()
+                    return
 
     def _init_status_bar(self):
         sb = self.statusBar()
@@ -303,8 +357,9 @@ class MainWindow(QMainWindow):
         live_layout.setContentsMargins(8, 2, 8, 2)
         live_layout.setSpacing(6)
         self.pulse_dot = LivePulseDot(self)
-        self.live_lbl = QLabel("LIVE TELEMETRY")
+        self.live_lbl = QLabel("Телеметрия" if I18N.get_language()=="ru" else "Telemetry")
         self.live_lbl.setStyleSheet("color: #34d399; font-weight: 700; font-size: 10px; letter-spacing: 0.5px;")
+        live_layout.addWidget(art.glyph("activity", 16))
         live_layout.addWidget(self.pulse_dot)
         live_layout.addWidget(self.live_lbl)
         dock_layout.addWidget(self.pill_live)
@@ -314,11 +369,10 @@ class MainWindow(QMainWindow):
         hw_layout = QHBoxLayout(self.pill_hw)
         hw_layout.setContentsMargins(10, 2, 10, 2)
         hw_layout.setSpacing(6)
-        hw_icon = QLabel("⚡")
-        hw_icon.setStyleSheet("color: #38bdf8; font-size: 11px;")
+        hw_icon = art.glyph("cpu", 15, "#7abaff")
         brand = CPUID.get_info().get("brand", "x86-64 Processor")
         brand_short = brand.replace("Intel(R) Core(TM) ", "").replace("AMD Ryzen ", "Ryzen ")
-        self.sb_hw_lbl = QLabel(f"{brand_short} • x86-64")
+        self.sb_hw_lbl = QLabel(brand_short)
         self.sb_hw_lbl.setStyleSheet("color: #e2e8f0; font-weight: 600; font-size: 11px;")
         hw_layout.addWidget(hw_icon)
         hw_layout.addWidget(self.sb_hw_lbl)
@@ -330,8 +384,10 @@ class MainWindow(QMainWindow):
         status_layout.setContentsMargins(8, 2, 8, 2)
         status_layout.setSpacing(5)
         is_ru = (I18N.get_language() == "ru")
-        self.sb_status_lbl = QLabel("🛡️ СИСТЕМА: СТАБИЛЬНО" if is_ru else "🛡️ SYSTEM: OPTIMAL")
+        self.sb_status_lbl = QLabel("СИСТЕМА: СТАБИЛЬНО" if is_ru else "SYSTEM: OPTIMAL")
         self.sb_status_lbl.setStyleSheet("color: #94a3b8; font-weight: 600; font-size: 10px;")
+        self.health_icon = art.glyph("shield",15)
+        status_layout.addWidget(self.health_icon)
         status_layout.addWidget(self.sb_status_lbl)
         dock_layout.addWidget(self.pill_status)
 
@@ -363,6 +419,7 @@ class MainWindow(QMainWindow):
         """)
         self.sb_sparkline = SparklineWidget(self, max_points=24, line_color=QColor(56, 189, 248))
         self.sb_sparkline.setFixedSize(54, 18)
+        cpu_layout.addWidget(art.glyph("chart",15,"#7abaff"))
         cpu_layout.addWidget(cpu_tag)
         cpu_layout.addWidget(self.sb_cpu_lbl)
         cpu_layout.addWidget(self.sb_cpu_bar)
@@ -392,6 +449,7 @@ class MainWindow(QMainWindow):
                 border-radius: 2px;
             }
         """)
+        ram_layout.addWidget(art.glyph("ram",15,"#bb95ff"))
         ram_layout.addWidget(ram_tag)
         ram_layout.addWidget(self.sb_ram_lbl)
         ram_layout.addWidget(self.sb_ram_bar)
@@ -402,8 +460,7 @@ class MainWindow(QMainWindow):
         temp_layout = QHBoxLayout(self.pill_temp)
         temp_layout.setContentsMargins(8, 2, 8, 2)
         temp_layout.setSpacing(5)
-        temp_icon = QLabel("🔥")
-        temp_icon.setStyleSheet("font-size: 10px;")
+        temp_icon = art.glyph("temp", 16, "#ffc677")
         self.sb_temp_lbl = QLabel("-- °C")
         self.sb_temp_lbl.setStyleSheet("color: #10b981; font-weight: 700; font-size: 11px;")
         temp_layout.addWidget(temp_icon)
@@ -413,37 +470,34 @@ class MainWindow(QMainWindow):
         # Add single dock stretching across status bar
         sb.addWidget(dock, 1)
 
-        self._update_status_bar()
 
     def _init_system_tray(self):
         base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        icon_path = os.path.join(base_dir, "assets", "icon.png")
 
         self.tray_icon = QSystemTrayIcon(self)
-        if os.path.exists(icon_path):
-            self.tray_icon.setIcon(QIcon(icon_path))
+        self.tray_icon.setIcon(art.icon("brand"))
         self.tray_icon.setToolTip("XUiDa64 Extreme Edition")
 
         tray_menu = QMenu()
-        act_show = tray_menu.addAction("XUiDa64 Extreme Edition")
+        act_show = tray_menu.addAction(art.icon("brand"), "XUiDa64 Extreme Edition")
         act_show.triggered.connect(self._toggle_window)
         tray_menu.addSeparator()
 
-        self.tray_stat_act = tray_menu.addAction("ЦП: --°C | ОЗУ: --%")
+        self.tray_stat_act = tray_menu.addAction(art.icon("activity"), "ЦП: --°C | ОЗУ: --%")
         self.tray_stat_act.setEnabled(False)
 
-        act_osd = tray_menu.addAction(_t("act_osd"))
+        act_osd = tray_menu.addAction(art.icon("screen"), _t("act_osd"))
         act_osd.triggered.connect(self.toggle_sensor_panel)
 
-        self.tray_act_gaming = tray_menu.addAction("🎮 Режим игры (клик насквозь)")
+        self.tray_act_gaming = tray_menu.addAction(art.icon("game"), "Режим игры (клик насквозь)")
         self.tray_act_gaming.setCheckable(True)
         self.tray_act_gaming.triggered.connect(self.toggle_osd_gaming_mode)
 
-        act_bench = tray_menu.addAction(_t("act_disk_bench"))
+        act_bench = tray_menu.addAction(art.icon("benchmark"), _t("act_disk_bench"))
         act_bench.triggered.connect(self.open_disk_bench)
 
         tray_menu.addSeparator()
-        act_exit = tray_menu.addAction(_t("act_exit"))
+        act_exit = tray_menu.addAction(art.icon("exit"), _t("act_exit"))
         act_exit.triggered.connect(self.close)
 
         self.tray_icon.setContextMenu(tray_menu)
@@ -479,10 +533,11 @@ class MainWindow(QMainWindow):
         self.sb_ram_lbl.setText(f"{ram_p}%")
         self.sb_ram_bar.setValue(ram_p)
 
+        sensors_data = {}
         # Telemetry for tray & thermal alerts
         try:
+            sensors_data = Sensors.get_all_sensors()
             if not is_demo_mode():
-                sensors_data = Sensors.get_all_sensors()
                 temps = sensors_data.get("Temperatures", [])
                 for t in temps:
                     if t.get("Category") == "CPU" or "CPU" in t.get("Sensor", "") or "Package" in t.get("Sensor", ""):
@@ -494,17 +549,19 @@ class MainWindow(QMainWindow):
             self.sb_temp_lbl.setText(temp_str)
 
             is_ru = (I18N.get_language() == "ru")
+            warning = max_cpu_temp is not None and max_cpu_temp >= 70
+            self.health_icon.setPixmap(art.pix("alert" if warning else "shield", 15, "#ffb554" if warning else art.MINT))
             if max_cpu_temp is not None and max_cpu_temp >= 85.0:
                 self.sb_temp_lbl.setStyleSheet("color: #ef4444; font-weight: 700; font-size: 11px;")
-                self.sb_status_lbl.setText("⚠️ ВНИМАНИЕ: ПЕРЕГРЕВ" if is_ru else "⚠️ ALERT: OVERHEAT")
+                self.sb_status_lbl.setText("ВНИМАНИЕ: ПЕРЕГРЕВ" if is_ru else "ALERT: OVERHEAT")
                 self.sb_status_lbl.setStyleSheet("color: #ef4444; font-weight: 700; font-size: 10px;")
             elif max_cpu_temp is not None and max_cpu_temp >= 70.0:
                 self.sb_temp_lbl.setStyleSheet("color: #f59e0b; font-weight: 700; font-size: 11px;")
-                self.sb_status_lbl.setText("⚡ НАГРУЗКА ВЫШЕ НОРМЫ" if is_ru else "⚡ HIGH LOAD")
+                self.sb_status_lbl.setText("НАГРУЗКА ВЫШЕ НОРМЫ" if is_ru else "HIGH LOAD")
                 self.sb_status_lbl.setStyleSheet("color: #f59e0b; font-weight: 600; font-size: 10px;")
             else:
                 self.sb_temp_lbl.setStyleSheet("color: #10b981; font-weight: 700; font-size: 11px;")
-                self.sb_status_lbl.setText("🛡️ СИСТЕМА: СТАБИЛЬНО" if is_ru else "🛡️ SYSTEM: OPTIMAL")
+                self.sb_status_lbl.setText("СИСТЕМА: СТАБИЛЬНО" if is_ru else "SYSTEM: OPTIMAL")
                 self.sb_status_lbl.setStyleSheet("color: #94a3b8; font-weight: 600; font-size: 10px;")
 
             tooltip_text = f"XUiDa64 Extreme Edition\nЦП: {cpu_p}% ({temp_str}) | ОЗУ: {ram_p}%"
@@ -516,7 +573,7 @@ class MainWindow(QMainWindow):
             if max_cpu_temp and max_cpu_temp >= 85.0 and (now - self.last_thermal_alert > 60):
                 self.last_thermal_alert = now
                 self.tray_icon.showMessage(
-                    "⚠️ Предупреждение о перегреве!",
+                    "Предупреждение о перегреве!",
                     f"Температура процессора достигла {max_cpu_temp:.1f}°C! Проверьте систему охлаждения.",
                     QSystemTrayIcon.Warning,
                     6000
@@ -524,7 +581,14 @@ class MainWindow(QMainWindow):
         except Exception:
             pass
 
+        try:
+            self.dashboard.sample(cpu_p, ram_p, max_cpu_temp, sensors_data)
+        except (OSError, psutil.Error):
+            self.dashboard.speed.setText("—")
+
     def on_language_changed(self, lang):
+        self.sidebar_language(lang)
+        self.live_lbl.setText("Телеметрия" if lang=="ru" else "Telemetry")
         self.setWindowTitle(_t("app_title"))
 
         self.file_menu.setTitle(_t("menu_file"))
@@ -697,6 +761,10 @@ class MainWindow(QMainWindow):
                     return
 
     def refresh_current_view(self):
+        if self.stack.currentWidget() == self.dashboard:
+            self.summary_view.refresh_data()
+            self._update_status_bar()
+            return
         curr = self.tree.currentItem()
         if curr:
             internal_id = curr.data(0, Qt.UserRole) or curr.text(0)

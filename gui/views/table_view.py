@@ -3,8 +3,10 @@ XUiDa64 - Dynamic Property & Table View Widget
 Displays hardware properties with multi-language support, search, copy, and uniform high-contrast styling.
 """
 
+import gui.icons as art
+from gui.widgets.result_table import ResultTable
 from PyQt5.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QTableWidget, QTableWidgetItem,
+    QWidget, QVBoxLayout, QHBoxLayout, QTableWidgetItem,
     QLineEdit, QPushButton, QHeaderView, QMenu, QApplication, QLabel
 )
 from PyQt5.QtCore import Qt
@@ -23,11 +25,13 @@ class PropertyTableView(QWidget):
         top_bar.setSpacing(8)
 
         self.search_input = QLineEdit()
+        self.search_input.addAction(art.icon("search"), QLineEdit.LeadingPosition)
         self.search_input.setPlaceholderText(_t("filter_placeholder"))
         self.search_input.textChanged.connect(self._filter_rows)
         top_bar.addWidget(self.search_input)
 
-        self.clear_btn = QPushButton("✕")
+        self.clear_btn = QPushButton("")
+        art.decorate(self.clear_btn, "close", 16)
         self.clear_btn.setFixedWidth(28)
         self.clear_btn.setObjectName("secondaryBtn")
         self.clear_btn.clicked.connect(self.search_input.clear)
@@ -38,6 +42,7 @@ class PropertyTableView(QWidget):
         top_bar.addWidget(self.count_badge)
 
         self.copy_btn = QPushButton(_t("copy_all"))
+        art.decorate(self.copy_btn, "copy", 16)
         self.copy_btn.setObjectName("secondaryBtn")
         self.copy_btn.clicked.connect(self.copy_all)
         top_bar.addWidget(self.copy_btn)
@@ -45,7 +50,7 @@ class PropertyTableView(QWidget):
         layout.addLayout(top_bar)
 
         # Table Widget - UNIFORM BACKGROUND, NO ALTERNATING WHITE ROWS
-        self.table = QTableWidget()
+        self.table = ResultTable()
         self.table.setColumnCount(2)
         self.table.setHorizontalHeaderLabels([_t("col_field"), _t("col_value")])
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
@@ -141,7 +146,7 @@ class PropertyTableView(QWidget):
 
                 if is_header:
                     f_item.setFont(QFont("Segoe UI", 10, QFont.Bold))
-                    f_item.setForeground(QColor("#00d2ff"))
+                    f_item.setForeground(QColor("#54e6bd"))
                     f_item.setBackground(QColor("#1b2738"))
                     v_item.setBackground(QColor("#1b2738"))
                 else:
@@ -178,9 +183,9 @@ class PropertyTableView(QWidget):
         if not item:
             return
         menu = QMenu(self)
-        copy_val_action = menu.addAction(_t("copy_value"))
-        copy_row_action = menu.addAction(_t("copy_row"))
-        copy_all_action = menu.addAction(_t("copy_table"))
+        copy_val_action = menu.addAction(art.icon("copy"), _t("copy_value"))
+        copy_row_action = menu.addAction(art.icon("copy"), _t("copy_row"))
+        copy_all_action = menu.addAction(art.icon("copy"), _t("copy_table"))
 
         action = menu.exec_(self.table.viewport().mapToGlobal(pos))
         if action == copy_val_action:

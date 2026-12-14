@@ -6,8 +6,10 @@ Crafted with Benji Taylor / Stageshow Design Engineering principles:
 - Spanning section headers with crisp pill badges and subtle borders.
 """
 
+import gui.icons as art
+from gui.widgets.result_table import ResultTable
 from PyQt5.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QFrame, QTableWidget,
+    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QFrame,
     QTableWidgetItem, QHeaderView, QMenu, QApplication
 )
 from PyQt5.QtCore import Qt
@@ -45,7 +47,7 @@ class SummaryView(QWidget):
         layout.addLayout(self.chips_layout)
 
         # 2. Detailed Summary Table Widget
-        self.table = QTableWidget()
+        self.table = ResultTable()
         self.table.setColumnCount(2)
         self.table.setHorizontalHeaderLabels([_t("col_field"), _t("col_value")])
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
@@ -115,6 +117,8 @@ class SummaryView(QWidget):
         os_short = os_name.replace("Microsoft Windows ", "Win ")
         os_sub = f"Сборка {sys_info.get('Build', '')} ({sys_info.get('Architecture', '')})" if is_ru else f"Build {sys_info.get('Build', '')} ({sys_info.get('Architecture', '')})"
         self.card_os.title_lbl.setText("ОС / СИСТЕМА" if is_ru else "OS / SYSTEM")
+        self.models = (cpu_short, gpu_short, f"{ram_total} GB {spd_type}")
+        self.os_caption = os_short
         self.card_os.set_value(os_short[:24])
         self.card_os.set_subtitle(os_sub)
 
@@ -173,7 +177,7 @@ class SummaryView(QWidget):
         for sec_title, items in sections:
             # Styled Section Header with generous 34px height
             self.table.setRowHeight(curr_row, 34)
-            h_item = QTableWidgetItem(f"   ❖  {sec_title.upper()}")
+            h_item = QTableWidgetItem(art.icon("layers", art.MINT), sec_title.upper())
             h_item.setFont(QFont("Segoe UI Variable Text", 10, QFont.Bold))
             h_item.setForeground(QColor("#38bdf8"))
             h_item.setBackground(QColor("#131924"))
@@ -205,8 +209,8 @@ class SummaryView(QWidget):
         if not item:
             return
         menu = QMenu(self)
-        copy_val_action = menu.addAction(_t("copy_value"))
-        copy_all_action = menu.addAction(_t("copy_table"))
+        copy_val_action = menu.addAction(art.icon("copy"), _t("copy_value"))
+        copy_all_action = menu.addAction(art.icon("copy"), _t("copy_table"))
         action = menu.exec_(self.table.viewport().mapToGlobal(pos))
         if action == copy_val_action:
             QApplication.clipboard().setText(item.text())

@@ -3,6 +3,7 @@ XUiDa64 Extreme Edition - Open Source Hardware Diagnostics & Benchmark Suite
 Main Application Entry Point.
 """
 
+import gui.icons as art
 import sys
 import os
 import ctypes
@@ -16,7 +17,7 @@ if BASE_DIR not in sys.path:
     sys.path.insert(0, BASE_DIR)
 
 from gui.widgets.splash_screen import CyberSplashScreen
-from gui.main_window import MainWindow
+from core.i18n import I18N
 from gui.styles import apply_dark_palette
 
 def main():
@@ -34,36 +35,24 @@ def main():
     app = QApplication(sys.argv)
     apply_dark_palette(app)
     app.setApplicationName("XUiDa64 Extreme Edition")
-    app.setApplicationVersion("1.0.0")
+    app.setApplicationVersion("1.1.0")
     app.setOrganizationName("XUiDa Community")
 
     # Set Application Icon
-    icon_path = os.path.join(BASE_DIR, "assets", "icon.png")
-    if os.path.exists(icon_path):
-        app.setWindowIcon(QIcon(icon_path))
+    app.setWindowIcon(art.icon("brand"))
 
-    # 1. Immediately show animated Cyber Splash Screen
     splash = CyberSplashScreen()
     splash.show()
-    app.processEvents()
 
-    # 2. Sequential progress updates during hardware discovery
-    splash.set_progress(20, "⚡ Инициализация инструкций x86-64 CPUID...")
-    app.processEvents()
+    def progress(pct, ru, en):
+        splash.set_progress(pct, ru if I18N.get_language() == "ru" else en)
+        app.processEvents()
 
-    splash.set_progress(45, "🔍 Инициализация WMI и опрос системной шины...")
-    app.processEvents()
-
-    # 3. Instantiate main window
-    window = MainWindow()
-
-    splash.set_progress(80, "💾 Подготовка модулей диагностики и очистки...")
-    app.processEvents()
-
-    splash.set_progress(100, "✔ Запуск интерфейса XUiDa64...")
-    app.processEvents()
-
-    # 4. Seamless reveal: show main window and close splash
+    progress(10, "Загрузка модулей диагностики", "Loading diagnostics")
+    from gui.main_window import MainWindow
+    progress(30, "Подготовка интерфейса", "Preparing workspace")
+    window = MainWindow(progress)
+    progress(100, "Готово", "Ready")
     window.show()
     splash.finish(window)
 

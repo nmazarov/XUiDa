@@ -3,6 +3,7 @@ XUiDa64 - Full-Screen Monitor Diagnostics & Dead Pixel Suite
 Comprehensive display testing: solid color dead pixel locator, grayscale ramps, color banding, and geometry grid.
 """
 
+import gui.icons as art
 import os
 from PyQt5.QtWidgets import QDialog, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton
 from PyQt5.QtCore import Qt, QPoint, QRect
@@ -17,9 +18,7 @@ class MonitorDiagDialog(QDialog):
         self.setWindowFlags(Qt.Window | Qt.FramelessWindowHint)
         self.setAttribute(Qt.WA_DeleteOnClose)
 
-        icon_path = os.path.join(BASE_DIR, "assets", "icon.png")
-        if os.path.exists(icon_path):
-            self.setWindowIcon(QIcon(icon_path))
+        self.setWindowIcon(art.icon("brand"))
 
         self.current_step = 0
         self.tests = [

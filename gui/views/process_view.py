@@ -3,8 +3,10 @@ XUiDa64 - Process Explorer & Task Manager View
 Live process monitoring with CPU %, RAM MB, thread counts, multi-language support and uniform high-contrast styling.
 """
 
+import gui.icons as art
+from gui.widgets.result_table import ResultTable
 from PyQt5.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QTableWidget, QTableWidgetItem,
+    QWidget, QVBoxLayout, QHBoxLayout, QTableWidgetItem,
     QLineEdit, QPushButton, QHeaderView, QLabel, QMessageBox, QApplication
 )
 from PyQt5.QtCore import QTimer, Qt
@@ -25,11 +27,13 @@ class ProcessView(QWidget):
         top_bar.setSpacing(8)
 
         self.search_input = QLineEdit()
+        self.search_input.addAction(art.icon("search"), QLineEdit.LeadingPosition)
         self.search_input.setPlaceholderText(_t("proc_filter"))
         self.search_input.textChanged.connect(self._filter_rows)
         top_bar.addWidget(self.search_input)
 
-        self.clear_btn = QPushButton("✕")
+        self.clear_btn = QPushButton("")
+        art.decorate(self.clear_btn, "close", 16)
         self.clear_btn.setFixedWidth(28)
         self.clear_btn.setObjectName("secondaryBtn")
         self.clear_btn.clicked.connect(self.search_input.clear)
@@ -40,11 +44,13 @@ class ProcessView(QWidget):
         top_bar.addWidget(self.proc_count_lbl)
 
         self.refresh_btn = QPushButton(_t("proc_refresh"))
+        art.decorate(self.refresh_btn, "refresh", 16)
         self.refresh_btn.setObjectName("secondaryBtn")
         self.refresh_btn.clicked.connect(self.refresh_processes)
         top_bar.addWidget(self.refresh_btn)
 
         self.kill_btn = QPushButton(_t("proc_kill"))
+        art.decorate(self.kill_btn, "stop", 16)
         self.kill_btn.setObjectName("dangerBtn")
         self.kill_btn.clicked.connect(self.kill_selected)
         top_bar.addWidget(self.kill_btn)
@@ -52,7 +58,7 @@ class ProcessView(QWidget):
         layout.addLayout(top_bar)
 
         # Table - UNIFORM BACKGROUND, NO ALTERNATING WHITE ROWS
-        self.table = QTableWidget()
+        self.table = ResultTable()
         self.table.setColumnCount(7)
         self.table.setHorizontalHeaderLabels([
             _t("col_pid"), _t("col_name"), _t("col_cpu_pct"), _t("col_mem_mb"),
@@ -67,7 +73,7 @@ class ProcessView(QWidget):
         self.table.horizontalHeader().setSectionResizeMode(6, QHeaderView.ResizeToContents)
         self.table.verticalHeader().setVisible(False)
         self.table.setAlternatingRowColors(False)
-        self.table.setSelectionBehavior(QTableWidget.SelectRows)
+        self.table.setSelectionBehavior(ResultTable.SelectRows)
         layout.addWidget(self.table)
 
         self._initial_load_done = False
@@ -109,7 +115,7 @@ class ProcessView(QWidget):
             # CPU %
             cpu_val = p['CPU']
             it_cpu = QTableWidgetItem(f"{cpu_val:.1f}%")
-            it_cpu.setForeground(QColor("#f85149" if cpu_val > 10 else "#58a6ff"))
+            it_cpu.setForeground(QColor("#f85149" if cpu_val > 10 else "#54e6bd"))
 
             # Memory (MB)
             it_mem = QTableWidgetItem(f"{p['MemoryMB']:,.1f}")

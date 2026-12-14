@@ -7,9 +7,11 @@ Crafted according to Benji Taylor / Stageshow Design Engineering principles:
 - High-contrast, non-glare table data rows with crisp typography.
 """
 
+import gui.icons as art
+from gui.widgets.result_table import ResultTable
 from PyQt5.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QGridLayout, QLabel, QFrame,
-    QTableWidget, QTableWidgetItem, QHeaderView, QPushButton, QButtonGroup
+    QTableWidgetItem, QHeaderView, QPushButton, QButtonGroup
 )
 from PyQt5.QtCore import QTimer, Qt
 from PyQt5.QtGui import QColor, QFont
@@ -19,7 +21,7 @@ from gui.widgets.animated_widgets import AnimatedDialGauge, LivePulseDot
 
 class SensorMetricCard(QFrame):
     """Elevated telemetry card containing an animated dial gauge and status indicators."""
-    def __init__(self, title, unit="%", min_val=0, max_val=100, accent_hex="#38bdf8", parent=None):
+    def __init__(self, title, unit="%", min_val=0, max_val=100, accent_hex="#54e6bd", parent=None):
         super().__init__(parent)
         self.setStyleSheet("""
             QFrame {
@@ -29,7 +31,7 @@ class SensorMetricCard(QFrame):
             }
             QFrame:hover {
                 background-color: #1a2232;
-                border: 1px solid #38bdf8;
+                border: 1px solid #54e6bd;
             }
         """)
         layout = QVBoxLayout(self)
@@ -38,6 +40,7 @@ class SensorMetricCard(QFrame):
 
         # Gauge in the center
         self.gauge = AnimatedDialGauge(title=title, unit=unit, min_val=min_val, max_val=max_val, parent=self)
+        self.gauge.accent = accent_hex
         layout.addWidget(self.gauge, 0, Qt.AlignCenter)
 
     def set_title(self, title):
@@ -59,11 +62,13 @@ class SensorView(QWidget):
         # Top Control Row
         top_bar = QHBoxLayout()
         self.header_lbl = QLabel(_t("sensor_header"))
-        self.header_lbl.setStyleSheet("font-size: 15px; font-weight: 700; color: #38bdf8; letter-spacing: 0.5px;")
+        self.header_lbl.setStyleSheet("font-size: 15px; font-weight: 700; color: #54e6bd; letter-spacing: 0.5px;")
+        top_bar.addWidget(art.glyph("activity", 22))
         top_bar.addWidget(self.header_lbl)
         top_bar.addStretch()
 
         self.pause_btn = QPushButton(_t("sensor_pause"))
+        art.decorate(self.pause_btn, "pause", 16)
         self.pause_btn.setObjectName("secondaryBtn")
         self.pause_btn.clicked.connect(self.toggle_updates)
         top_bar.addWidget(self.pause_btn)
@@ -75,11 +80,11 @@ class SensorView(QWidget):
         cards_layout.setSpacing(12)
 
         is_ru = (I18N.get_language() == "ru")
-        self.card_cpu_temp = SensorMetricCard("Температура ЦП" if is_ru else "CPU Temp", "°C", 20, 105, "#38bdf8")
-        self.card_gpu_temp = SensorMetricCard("Температура GPU" if is_ru else "GPU Temp", "°C", 20, 100, "#10b981")
-        self.card_cpu_load = SensorMetricCard("Загрузка ЦП" if is_ru else "CPU Load", "%", 0, 100, "#38bdf8")
-        self.card_gpu_load = SensorMetricCard("Загрузка GPU" if is_ru else "GPU Load", "%", 0, 100, "#10b981")
-        self.card_ram_load = SensorMetricCard("ОЗУ Занято" if is_ru else "RAM Usage", "%", 0, 100, "#f59e0b")
+        self.card_cpu_temp = SensorMetricCard("Температура ЦП" if is_ru else "CPU Temp", "°C", 20, 105, "#54e6bd")
+        self.card_gpu_temp = SensorMetricCard("Температура GPU" if is_ru else "GPU Temp", "°C", 20, 100, "#47aaff")
+        self.card_cpu_load = SensorMetricCard("Загрузка ЦП" if is_ru else "CPU Load", "%", 0, 100, "#54e6bd")
+        self.card_gpu_load = SensorMetricCard("Загрузка GPU" if is_ru else "GPU Load", "%", 0, 100, "#47aaff")
+        self.card_ram_load = SensorMetricCard("ОЗУ Занято" if is_ru else "RAM Usage", "%", 0, 100, "#bb95ff")
         self.card_gpu_fan = SensorMetricCard("Вентиляторы GPU" if is_ru else "GPU Fans", "%", 0, 100, "#a855f7")
 
         cards_layout.addWidget(self.card_cpu_temp, 0, 0)
@@ -106,11 +111,17 @@ class SensorView(QWidget):
         filter_bar.setSpacing(4)
 
         self.btn_all = QPushButton(_t("sensor_all"))
+        art.decorate(self.btn_all, "layers", 16)
         self.btn_temp = QPushButton(_t("sensor_temp"))
+        art.decorate(self.btn_temp, "temp", 16)
         self.btn_fan = QPushButton(_t("sensor_fan"))
+        art.decorate(self.btn_fan, "fan", 16)
         self.btn_pwr = QPushButton(_t("sensor_power"))
+        art.decorate(self.btn_pwr, "power", 16)
         self.btn_clk = QPushButton(_t("sensor_clock"))
+        art.decorate(self.btn_clk, "clock", 16)
         self.btn_usg = QPushButton(_t("sensor_usage"))
+        art.decorate(self.btn_usg, "activity", 16)
 
         self.filter_buttons = [
             (self.btn_all, "All"),
@@ -122,6 +133,7 @@ class SensorView(QWidget):
         ]
 
         for btn, cat in self.filter_buttons:
+            btn.setStyleSheet("padding:6px 7px;")
             btn.setCheckable(True)
             btn.setObjectName("secondaryBtn")
             btn.clicked.connect(lambda checked, c=cat: self.set_filter(c))
@@ -132,7 +144,7 @@ class SensorView(QWidget):
         layout.addWidget(filter_frame)
 
         # Detailed Sensor Table
-        self.table = QTableWidget()
+        self.table = ResultTable()
         self.table.setColumnCount(4)
         self.table.setHorizontalHeaderLabels([_t("col_sensor"), _t("col_value"), _t("col_unit"), _t("col_category")])
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
@@ -182,45 +194,27 @@ class SensorView(QWidget):
         if self.timer.isActive():
             self.timer.stop()
             self.pause_btn.setText(_t("sensor_resume"))
+            self.pause_btn.setIcon(art.icon("play"))
         else:
             self.timer.start(1200)
             self.pause_btn.setText(_t("sensor_pause"))
+            self.pause_btn.setIcon(art.icon("pause"))
 
     def update_sensors(self):
         sensors = Sensors.get_all_sensors()
 
         # Update Cards with Animated Easing Gauges
-        cpu_t = None
-        gpu_t = None
-        for item in sensors.get("Temperatures", []):
-            if item.get("Category") == "CPU" and cpu_t is None:
-                cpu_t = item.get("Value")
-            elif item.get("Category") == "GPU" and gpu_t is None:
-                gpu_t = item.get("Value")
+        def reading(group, category=None, contains=""):
+            return next((row.get("Value") for row in sensors.get(group, [])
+                         if (category is None or row.get("Category") == category)
+                         and contains in row.get("Sensor", "")), None)
 
-        if cpu_t is not None:
-            self.card_cpu_temp.set_value(cpu_t)
-        if gpu_t is not None:
-            self.card_gpu_temp.set_value(gpu_t)
-
-        for item in sensors.get("Usage", []):
-            sensor_name = item.get("Sensor", "")
-            val = item.get("Value", 0)
-            if "CPU Total" in sensor_name:
-                self.card_cpu_load.set_value(val)
-            elif "Memory Utilization" in sensor_name:
-                self.card_ram_load.set_value(val)
-            elif "GPU" in sensor_name and "Load" in sensor_name:
-                self.card_gpu_load.set_value(val)
-
-        for item in sensors.get("Fans", []):
-            name = item.get("Sensor", "")
-            if "GPU" in name or "Видеокарта" in name:
-                self.card_gpu_fan.set_value(item.get("Value", 0))
-                break
-        else:
-            if sensors.get("Fans"):
-                self.card_gpu_fan.set_value(sensors.get("Fans")[0].get("Value", 0))
+        self.card_cpu_temp.set_value(reading("Temperatures", "CPU"))
+        self.card_gpu_temp.set_value(reading("Temperatures", "GPU"))
+        self.card_cpu_load.set_value(reading("Usage", contains="CPU Total"))
+        self.card_ram_load.set_value(reading("Usage", contains="Memory Utilization"))
+        self.card_gpu_load.set_value(reading("Usage", "GPU", "Load"))
+        self.card_gpu_fan.set_value(reading("Fans", "GPU"))
 
         # Filter items for table
         if self.current_filter == "All":
@@ -249,7 +243,7 @@ class SensorView(QWidget):
 
             # Value (Electric cyan, bold)
             it1 = QTableWidgetItem(str(item.get("Value", "")))
-            it1.setForeground(QColor("#38bdf8"))
+            it1.setForeground(QColor("#54e6bd"))
             it1.setFont(bold_font)
 
             # Unit (Clean gray)

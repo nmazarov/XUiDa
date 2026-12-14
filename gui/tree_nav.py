@@ -4,21 +4,28 @@ Recreates classic AIDA64 left-hand tree hierarchy with collapsible category acco
 category icons, and multi-language support.
 """
 
-import os
+import gui.icons as art
 from PyQt5.QtWidgets import QTreeWidget, QTreeWidgetItem
 from PyQt5.QtCore import Qt, QSize
 from PyQt5.QtGui import QFont, QIcon
 from core.i18n import I18N, _t, _prop
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ASSETS_DIR = os.path.join(BASE_DIR, "assets", "tree")
+NAV_ICONS = {
+    "nav_summary": "report", "nav_computer_name": "screen", "nav_sensors": "activity",
+    "nav_cpu": "cpu", "nav_cpuid": "cpu", "nav_memory": "ram", "nav_spd": "ram",
+    "nav_battery": "battery", "nav_power": "power", "nav_processes": "layers",
+    "nav_uptime": "clock", "nav_services": "board", "nav_monitors": "screen",
+    "nav_smart": "shield", "nav_traffic": "chart", "nav_startup": "play",
+}
+
 
 class NavigationTree(QTreeWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setHeaderHidden(True)
         self.setAnimated(True)
-        self.setIndentation(16)
+        self.setIconSize(QSize(16, 16))
+        self.setIndentation(10)
         self.setExpandsOnDoubleClick(False)
         self.item_registry = []  # [(item, key, is_category, internal_id)]
         
@@ -27,25 +34,19 @@ class NavigationTree(QTreeWidget):
 
         I18N.register_listener(self.on_language_changed)
 
-    def _get_icon(self, filename):
-        icon_path = os.path.join(ASSETS_DIR, filename)
-        if os.path.exists(icon_path):
-            return QIcon(icon_path)
-        return QIcon()
-
     def build_tree(self):
         self.clear()
         self.item_registry = []
 
         structure = [
-            ("cat_computer", "cat_computer.png", [
+            ("cat_computer", "screen", [
                 ("nav_summary", "Summary"),
                 ("nav_computer_name", "Computer Name"),
                 ("nav_power", "Power Management"),
                 ("nav_battery", "Battery"),
                 ("nav_sensors", "Sensors")
             ]),
-            ("cat_motherboard", "cat_motherboard.png", [
+            ("cat_motherboard", "board", [
                 ("nav_cpu", "CPU"),
                 ("nav_cpuid", "CPUID"),
                 ("nav_mb", "Motherboard"),
@@ -53,36 +54,36 @@ class NavigationTree(QTreeWidget):
                 ("nav_spd", "SPD"),
                 ("nav_bios", "BIOS")
             ]),
-            ("cat_os", "cat_os.png", [
+            ("cat_os", "home", [
                 ("nav_os_info", "OS Info"),
                 ("nav_processes", "Processes"),
                 ("nav_services", "System Services"),
                 ("nav_uptime", "Uptime")
             ]),
-            ("cat_display", "cat_display.png", [
+            ("cat_display", "gpu", [
                 ("nav_gpus", "Video Adapters"),
                 ("nav_monitors", "Monitors")
             ]),
-            ("cat_storage", "cat_storage.png", [
+            ("cat_storage", "disk", [
                 ("nav_logical_drives", "Logical Drives"),
                 ("nav_physical_drives", "Physical Drives"),
                 ("nav_smart", "SMART")
             ]),
-            ("cat_network", "cat_network.png", [
+            ("cat_network", "network", [
                 ("nav_network_adapters", "Network Adapters"),
                 ("nav_traffic", "Traffic Monitor")
             ]),
-            ("cat_devices", "cat_devices.png", [
+            ("cat_devices", "plug", [
                 ("nav_devices", "Windows Devices")
             ]),
-            ("cat_software", "cat_software.png", [
+            ("cat_software", "layers", [
                 ("nav_programs", "Installed Programs"),
                 ("nav_startup", "Startup Programs")
             ]),
-            ("cat_cleaner", "cat_software.png", [
+            ("cat_cleaner", "clean", [
                 ("nav_cleaner", "System Cleaner")
             ]),
-            ("cat_benchmarks", "cat_benchmarks.png", [
+            ("cat_benchmarks", "benchmark", [
                 ("Memory Read", "Memory Read"),
                 ("Memory Write", "Memory Write"),
                 ("Memory Copy", "Memory Copy"),
@@ -100,14 +101,16 @@ class NavigationTree(QTreeWidget):
 
         bold_font = QFont("Segoe UI", 10, QFont.Bold)
         normal_font = QFont("Segoe UI", 9)
-        bullet_icon = self._get_icon("item_bullet.png")
+
 
         for cat_key, icon_name, sub_items in structure:
             cat_title = _t(cat_key)
+            if not cat_title[0].isalnum():
+                cat_title = cat_title.partition(' ')[2] or cat_title
             cat_item = QTreeWidgetItem(self, [cat_title])
             cat_item.setFont(0, bold_font)
             cat_item.setData(0, Qt.UserRole, cat_key)
-            cat_item.setIcon(0, self._get_icon(icon_name))
+            cat_item.setIcon(0, art.icon(icon_name, art.MINT))
             cat_item.setSizeHint(0, QSize(200, 30))
             self.item_registry.append((cat_item, cat_key, True, cat_key))
 
@@ -116,7 +119,8 @@ class NavigationTree(QTreeWidget):
                 child = QTreeWidgetItem(cat_item, [title])
                 child.setFont(0, normal_font)
                 child.setData(0, Qt.UserRole, fallback_internal_id)
-                child.setIcon(0, bullet_icon)
+                child.setToolTip(0, title)
+                child.setIcon(0, art.icon(NAV_ICONS.get(sub_key, icon_name)))
                 child.setSizeHint(0, QSize(200, 24))
                 cat_item.addChild(child)
                 self.item_registry.append((child, sub_key, False, fallback_internal_id))
@@ -146,6 +150,8 @@ class NavigationTree(QTreeWidget):
     def on_language_changed(self, lang):
         for item, key, is_cat, internal_id in self.item_registry:
             if is_cat:
-                item.setText(0, _t(key))
+                title = _t(key)
+                item.setText(0, title if title[0].isalnum() else title.partition(' ')[2] or title)
             else:
                 item.setText(0, _prop(key))
+                item.setToolTip(0, item.text(0))

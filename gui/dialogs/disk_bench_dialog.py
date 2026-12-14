@@ -3,10 +3,12 @@ XUiDa64 - Disk Benchmark Dialog
 Interactive storage speed diagnostics with live progress and real-world metrics.
 """
 
+import gui.icons as art
+from gui.widgets.result_table import ResultTable
 import os
 from PyQt5.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QComboBox,
-    QProgressBar, QTableWidget, QTableWidgetItem, QHeaderView, QFrame, QMessageBox
+    QProgressBar, QTableWidgetItem, QHeaderView, QFrame, QMessageBox
 )
 from PyQt5.QtCore import Qt, QThread, pyqtSignal
 from PyQt5.QtGui import QIcon, QFont
@@ -49,13 +51,11 @@ class DiskBenchDialog(QDialog):
         self.resize(760, 580)
         self.setMinimumSize(680, 500)
 
-        icon_path = os.path.join(BASE_DIR, "assets", "icon.png")
-        if os.path.exists(icon_path):
-            self.setWindowIcon(QIcon(icon_path))
+        self.setWindowIcon(art.icon("brand"))
 
         self.setStyleSheet("""
             QDialog {
-                background-color: #141a24;
+                background-color: #101720;
                 color: #ffffff;
             }
             QLabel {
@@ -71,7 +71,7 @@ class DiskBenchDialog(QDialog):
                 font-size: 13px;
             }
             QTableWidget {
-                background-color: #141a24;
+                background-color: #101720;
                 color: #ffffff;
                 border: 1px solid #2a364a;
                 border-radius: 6px;
@@ -79,7 +79,7 @@ class DiskBenchDialog(QDialog):
             }
             QHeaderView::section {
                 background-color: #19212e;
-                color: #58a6ff;
+                color: #54e6bd;
                 font-weight: bold;
                 padding: 8px;
                 border: 1px solid #2a364a;
@@ -108,8 +108,9 @@ class DiskBenchDialog(QDialog):
 
         # Header Title
         title_box = QHBoxLayout()
-        title_lbl = QLabel("💾 Тестирование скорости накопителей (Disk Benchmark)")
-        title_lbl.setStyleSheet("font-size: 16px; font-weight: bold; color: #58a6ff;")
+        title_lbl = QLabel("Тестирование скорости накопителей (Disk Benchmark)")
+        title_lbl.setStyleSheet("font-size: 16px; font-weight: bold; color: #54e6bd;")
+        title_box.addWidget(art.glyph("disk", 22))
         title_box.addWidget(title_lbl)
         title_box.addStretch()
         layout.addLayout(title_box)
@@ -136,7 +137,8 @@ class DiskBenchDialog(QDialog):
         self.size_combo.addItem("1024 МБ (Стресс)", 1024)
         ctrl_layout.addWidget(self.size_combo, 2)
 
-        self.start_btn = AnimatedPushButton("▶ Начать тест", is_primary=True)
+        self.start_btn = AnimatedPushButton("Начать тест", is_primary=True)
+        art.decorate(self.start_btn, "play", 16)
         self.start_btn.setFixedSize(140, 36)
         self.start_btn.clicked.connect(self.toggle_benchmark)
         ctrl_layout.addWidget(self.start_btn)
@@ -167,7 +169,7 @@ class DiskBenchDialog(QDialog):
         layout.addWidget(meter_frame)
 
         # Results Table
-        self.table = QTableWidget(5, 3)
+        self.table = ResultTable(5, 3)
         self.table.setHorizontalHeaderLabels(["Тип тестирования", "Результат", "Единица измерения"])
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
         self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeToContents)
@@ -197,6 +199,7 @@ class DiskBenchDialog(QDialog):
         btn_box.addStretch()
 
         close_btn = QPushButton("Закрыть")
+        art.decorate(close_btn, "close", 16)
         close_btn.setStyleSheet("""
             QPushButton {
                 background-color: #19212e;
@@ -217,7 +220,8 @@ class DiskBenchDialog(QDialog):
         if self.worker and self.worker.isRunning():
             self.worker.stop()
             self.worker.wait()
-            self.start_btn.setText("▶ Начать тест")
+            self.start_btn.setText("Начать тест")
+            self.start_btn.setIcon(art.icon("play"))
             self.start_btn.setStyleSheet("background-color: #238636; color: #ffffff; font-weight: bold; border-radius: 6px; padding: 8px 18px;")
             self.status_lbl.setText("Тест остановлен пользователем")
             return
@@ -229,7 +233,8 @@ class DiskBenchDialog(QDialog):
 
         file_size_mb = self.size_combo.currentData()
 
-        self.start_btn.setText("⏹ Остановить")
+        self.start_btn.setText("Остановить")
+        self.start_btn.setIcon(art.icon("stop"))
         self.start_btn.setStyleSheet("background-color: #da3633; color: #ffffff; font-weight: bold; border-radius: 6px; padding: 8px 18px;")
         self.status_lbl.setText("Выполняется инициализация буфера...")
         self.progress_bar.setValue(0)
@@ -247,9 +252,10 @@ class DiskBenchDialog(QDialog):
             self.speed_lbl.setText(f"{speed:,.1f} MB/s")
 
     def _on_finished(self, results):
-        self.start_btn.setText("▶ Начать тест")
+        self.start_btn.setText("Начать тест")
+        self.start_btn.setIcon(art.icon("play"))
         self.start_btn.setStyleSheet("background-color: #238636; color: #ffffff; font-weight: bold; border-radius: 6px; padding: 8px 18px;")
-        self.status_lbl.setText("✅ Тестирование успешно завершено!")
+        self.status_lbl.setText("Тестирование успешно завершено!")
         self.progress_bar.setValue(100)
 
         seq_w = results.get("Seq Write", "-")
@@ -271,9 +277,10 @@ class DiskBenchDialog(QDialog):
             self.table.item(r, 1).setForeground(Qt.green)
 
     def _on_error(self, err_msg):
-        self.start_btn.setText("▶ Начать тест")
+        self.start_btn.setText("Начать тест")
+        self.start_btn.setIcon(art.icon("play"))
         self.start_btn.setStyleSheet("background-color: #238636; color: #ffffff; font-weight: bold; border-radius: 6px; padding: 8px 18px;")
-        self.status_lbl.setText("❌ Ошибка при выполнении теста")
+        self.status_lbl.setText("Ошибка при выполнении теста")
         QMessageBox.critical(self, "Ошибка теста накопителя", f"Произошла ошибка: {err_msg}")
 
     def closeEvent(self, event):

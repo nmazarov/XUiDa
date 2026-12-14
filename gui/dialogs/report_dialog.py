@@ -3,6 +3,7 @@ XUiDa64 - Report Wizard Dialog
 Generates and exports diagnostic reports in HTML, Text, and JSON formats with multi-language support.
 """
 
+import gui.icons as art
 import os
 from PyQt5.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QRadioButton, QButtonGroup,
@@ -21,7 +22,7 @@ class ReportWizardDialog(QDialog):
         self.setFixedSize(540, 390)
         self.setStyleSheet("""
             QDialog {
-                background-color: #141a24;
+                background-color: #101720;
                 color: #ffffff;
             }
             QRadioButton, QCheckBox {
@@ -41,7 +42,7 @@ class ReportWizardDialog(QDialog):
 
         # Title Banner
         self.title_lbl = QLabel(_t("rep_title"))
-        self.title_lbl.setStyleSheet("font-size: 16px; font-weight: bold; color: #58a6ff;")
+        self.title_lbl.setStyleSheet("font-size: 16px; font-weight: bold; color: #54e6bd;")
         layout.addWidget(self.title_lbl)
 
         self.desc_lbl = QLabel(_t("rep_desc"))
@@ -72,6 +73,7 @@ class ReportWizardDialog(QDialog):
         file_box.addWidget(self.path_input)
 
         browse_btn = QPushButton(_t("rep_browse"))
+        art.decorate(browse_btn, "folder", 16)
         browse_btn.setObjectName("secondaryBtn")
         browse_btn.clicked.connect(self.browse_destination)
         file_box.addWidget(browse_btn)
@@ -89,11 +91,13 @@ class ReportWizardDialog(QDialog):
         btn_box.addStretch()
 
         cancel_btn = QPushButton(_t("rep_cancel"))
+        art.decorate(cancel_btn, "close", 16)
         cancel_btn.setObjectName("secondaryBtn")
         cancel_btn.clicked.connect(self.reject)
         btn_box.addWidget(cancel_btn)
 
         self.gen_btn = QPushButton(_t("rep_generate"))
+        art.decorate(self.gen_btn, "report", 16)
         self.gen_btn.clicked.connect(self.generate_report)
         btn_box.addWidget(self.gen_btn)
 

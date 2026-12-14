@@ -3,6 +3,7 @@ XUiDa64 - AIDA64-Style CPUID Utility Window
 Recreates iconic AIDA64 CPUID dialog with processor logos, clocks, instruction flags, and multi-language support.
 """
 
+import gui.icons as art
 from PyQt5.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QGridLayout, QLabel, QGroupBox,
     QPushButton, QFrame
@@ -19,10 +20,10 @@ class CPUIDDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setWindowTitle(_t("cpuid_title"))
-        self.setFixedSize(540, 620)
+        self.resize(610, 700)
         self.setStyleSheet("""
             QDialog {
-                background-color: #141a24;
+                background-color: #101720;
                 color: #ffffff;
             }
             QGroupBox {
@@ -30,7 +31,7 @@ class CPUIDDialog(QDialog):
                 border-radius: 6px;
                 margin-top: 10px;
                 font-weight: bold;
-                color: #58a6ff;
+                color: #54e6bd;
                 padding-top: 12px;
             }
             QGroupBox::title {
@@ -55,7 +56,7 @@ class CPUIDDialog(QDialog):
         h_layout.setSpacing(4)
 
         self.proc_name_lbl = QLabel("Processor Name")
-        self.proc_name_lbl.setStyleSheet("font-size: 15px; font-weight: bold; color: #58a6ff;")
+        self.proc_name_lbl.setStyleSheet("font-size: 15px; font-weight: bold; color: #54e6bd;")
         h_layout.addWidget(self.proc_name_lbl)
 
         self.socket_lbl = QLabel("Socket / Architecture")
@@ -99,7 +100,7 @@ class CPUIDDialog(QDialog):
         # 4. Instruction Sets Grid Group
         self.inst_group = QGroupBox(_t("cpuid_instructions"))
         self.inst_layout = QGridLayout(self.inst_group)
-        self.inst_layout.setSpacing(6)
+        self.inst_layout.setSpacing(4)
         layout.addWidget(self.inst_group)
 
         # 5. Cache Hierarchy Group
@@ -124,11 +125,13 @@ class CPUIDDialog(QDialog):
         btn_box.addStretch()
 
         self.refresh_btn = QPushButton(_t("cpuid_refresh"))
+        art.decorate(self.refresh_btn, "refresh", 16)
         self.refresh_btn.setObjectName("secondaryBtn")
         self.refresh_btn.clicked.connect(self.load_data)
         btn_box.addWidget(self.refresh_btn)
 
         close_btn = QPushButton(_t("cpuid_close"))
+        art.decorate(close_btn, "close", 16)
         close_btn.clicked.connect(self.accept)
         btn_box.addWidget(close_btn)
 
@@ -147,7 +150,7 @@ class CPUIDDialog(QDialog):
         self.socket_lbl.setText(f"{cpu_details.get('Socket', 'LGA1700')} | {cpu_details.get('PhysicalCores')} {cores_word}, {cpu_details.get('LogicalCores')} {threads_word}")
 
         self.lbl_cpu_clock.setText(f"{_t('cpuid_core_speed')}: {cpu_details.get('CurrentClock')}")
-        self.lbl_voltage.setText(f"{_t('cpuid_voltage')}: {cpu_details.get('Voltage')}")
+        self.lbl_voltage.setText(f"{_t('cpuid_voltage')}: {cpu_details.get('Voltage') or '—'}")
 
         self.lbl_family.setText(f"{_t('cpuid_family')}: {cpuid_info.get('family', '0')}")
         self.lbl_model.setText(f"{_t('cpuid_model')}: {cpuid_info.get('model', '0')}")
@@ -170,10 +173,11 @@ class CPUIDDialog(QDialog):
 
         for idx, feat in enumerate(key_features):
             is_sup = features.get(feat, False)
-            sym = "✔" if is_sup else "✖"
+            sym = "check" if is_sup else "close"
             color = "#3fb950" if is_sup else "#8b949e"
-            lbl = QLabel(f"{sym} {feat}")
-            lbl.setStyleSheet(f"color: {color}; font-size: 11px; font-weight: {'bold' if is_sup else 'normal'};")
+            lbl = QLabel(f'<img width="13" height="13" src="{(art.ROOT / (sym + ".svg")).as_posix()}"> {feat}')
+            lbl.setMinimumHeight(17)
+            lbl.setStyleSheet(f"border:none;padding:0;color: {color}; font-size: 11px; font-weight: {'bold' if is_sup else 'normal'};")
             self.inst_layout.addWidget(lbl, idx // 3, idx % 3)
 
         # Caches

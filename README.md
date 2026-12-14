@@ -19,9 +19,9 @@
 
 | Платформа | Формат | Описание | Ссылка на загрузку |
 | :--- | :---: | :--- | :---: |
-| 🪟 **Windows x64** | **`.exe` (Установщик)** | **Рекомендуется**: Мастер установки с ярлыками и деинсталлятором | [Скачать XUiDa64-Setup-v1.0.0.exe](https://github.com/nmazarov/XUiDa/releases/latest) |
-| 🪟 **Windows x64** | **`.zip` (Portable)** | Портативная версия без установки: распакуйте и запускайте | [Скачать XUiDa64-win64.zip](https://github.com/nmazarov/XUiDa/releases/latest) |
-| 🐧 **Linux x64** | **`.tar.gz` (Binary)** | Автономная сборка для Ubuntu / Debian / Fedora / Arch | [Скачать XUiDa64-linux-x64.tar.gz](https://github.com/nmazarov/XUiDa/releases/latest) |
+| 🪟 **Windows x64** | **`.exe` (Установщик)** | **Рекомендуется**: Мастер установки с ярлыками и деинсталлятором | [Скачать XUiDa64-Setup-v1.1.0.exe](https://github.com/nmazarov/XUiDa/releases/download/v1.1.0/XUiDa64-Setup-v1.1.0.exe) |
+| 🪟 **Windows x64** | **`.zip` (Portable)** | Портативная версия без установки: распакуйте и запускайте | [Скачать XUiDa64-win64.zip](https://github.com/nmazarov/XUiDa/releases/download/v1.1.0/XUiDa64-win64.zip) |
+| 🐧 **Linux x64** | **`.tar.gz` (Binary)** | Автономная сборка для Ubuntu / Debian / Fedora / Arch | [Скачать XUiDa64-linux-x64.tar.gz](https://github.com/nmazarov/XUiDa/releases/download/v1.1.0/XUiDa64-linux-x64.tar.gz) |
 
 [Русское описание](#русское-описание) | [Скриншоты](#скриншоты-интерфейса) | [English Description](#english-description)
 
@@ -150,7 +150,7 @@ python build_exe.py
 ```bash
 iscc installer/XUiDa64_Setup.iss
 ```
-В результате генерируется официальный мастер установки `dist/XUiDa64-Setup-v1.0.0.exe`.
+В результате генерируется официальный мастер установки `dist/XUiDa64-Setup-v1.1.0.exe`.
 
 Все релизы и архивы автоматически компилируются и публикуются в [GitHub Actions](https://github.com/nmazarov/XUiDa/actions).
 

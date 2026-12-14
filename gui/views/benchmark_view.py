@@ -3,6 +3,7 @@ XUiDa64 - Benchmark Suite & Comparison Bar Chart View
 Recreates AIDA64's comparative ranking charts with reference CPU database and multi-language support.
 """
 
+import gui.icons as art
 from PyQt5.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QComboBox, QPushButton,
     QProgressBar, QScrollArea, QFrame, QApplication
@@ -122,8 +123,10 @@ class BarChartWidget(QWidget):
             # Draw Label (High contrast crisp white)
             painter.setFont(bold_font if is_user else font)
             painter.setPen(QColor("#38bdf8" if is_user else "#f1f5f9"))
-            display_name = f"★ {name}" if is_user else name
-            painter.drawText(QRectF(14, y + 4, bar_x_start - 24, 22), Qt.AlignLeft | Qt.AlignVCenter, display_name)
+            display_name = name
+            if is_user:
+                painter.drawPixmap(4, int(y+7), art.pix("star", 14))
+            painter.drawText(QRectF(22, y + 4, bar_x_start - 30, 22), Qt.AlignLeft | Qt.AlignVCenter, display_name)
 
             # Draw Bar
             bar_rect = QRectF(bar_x_start, y + 5, bar_w, 20)
@@ -177,6 +180,7 @@ class BenchmarkView(QWidget):
         control_bar.addWidget(self.combo)
 
         self.start_btn = AnimatedPushButton(_t("bench_run"), is_primary=True)
+        art.decorate(self.start_btn, "play", 16)
         self.start_btn.setFixedHeight(32)
         self.start_btn.clicked.connect(self.start_benchmark)
         control_bar.addWidget(self.start_btn)
@@ -227,6 +231,7 @@ class BenchmarkView(QWidget):
     def on_language_changed(self, lang):
         self.lbl_select.setText(_t("bench_select"))
         self.start_btn.setText(_t("bench_run"))
+        self.start_btn.setIcon(art.icon("play"))
         self._populate_combo()
         self.on_benchmark_changed()
 

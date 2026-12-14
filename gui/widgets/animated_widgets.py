@@ -291,6 +291,8 @@ class AnimatedDialGauge(QWidget):
         self.min_val = min_val
         self.max_val = max_val
         self._current_val = 0.0
+        self.available = False
+        self.accent = "#54e6bd"
         self._target_val = 0.0
 
         self.anim = QVariantAnimation(self)
@@ -302,8 +304,13 @@ class AnimatedDialGauge(QWidget):
         try:
             target = float(val)
         except (ValueError, TypeError):
+            self.anim.stop()
+            self.available = False
+            self._current_val = 0
+            self.update()
             return
 
+        self.available = True
         self._target_val = target
         if not animate or not self.isVisible():
             self._current_val = target
@@ -326,8 +333,8 @@ class AnimatedDialGauge(QWidget):
 
         # Determine dial accent color based on load/temp
         ratio = max(0.0, min(1.0, (self._current_val - self.min_val) / max(1.0, self.max_val - self.min_val)))
-        if ratio < 0.60:
-            arc_color = QColor(16, 185, 129)   # Emerald Green #10b981
+        if self.unit != "°C" or ratio < 0.60:
+            arc_color = QColor(self.accent)
         elif ratio < 0.82:
             arc_color = QColor(245, 158, 11)   # Amber #f59e0b
         else:
@@ -352,7 +359,7 @@ class AnimatedDialGauge(QWidget):
         # 3. Center Value Text
         painter.setPen(QColor(248, 250, 252))
         painter.setFont(QFont("Segoe UI Variable Text", 15, QFont.Bold))
-        val_str = f"{int(round(self._current_val))}{self.unit}"
+        val_str = f"{int(round(self._current_val))}{self.unit}" if self.available else "—"
         painter.drawText(QRectF(0, dial_rect.top() + (dial_size / 2.0) - 12, w, 24), Qt.AlignCenter, val_str)
 
         # 4. Bottom Title Text
@@ -409,7 +416,7 @@ class AnimatedPushButton(QPushButton):
 
     def sizeHint(self):
         fm = self.fontMetrics()
-        w = fm.horizontalAdvance(self.text()) + 32
+        w = fm.horizontalAdvance(self.text()) + 32 + (24 if not self.icon().isNull() else 0)
         h = max(34, fm.height() + 14)
         from PyQt5.QtCore import QSize
         return QSize(w, h)
@@ -438,7 +445,12 @@ class AnimatedPushButton(QPushButton):
         # Button Text
         painter.setFont(QFont("Segoe UI Variable Text", 10, QFont.DemiBold if self.is_primary else QFont.Normal))
         painter.setPen(QColor(255, 255, 255))
-        painter.drawText(QRectF(0, 0, w, h), Qt.AlignCenter, self.text())
+        offset = 0
+        if not self.icon().isNull():
+            offset = 24
+            x = max(5, int((w-painter.fontMetrics().horizontalAdvance(self.text())-offset)/2))
+            self.icon().paint(painter, x, int((h-16)/2), 16, 16)
+        painter.drawText(QRectF(offset, 0, w-offset, h), Qt.AlignCenter, self.text())
 
 
 class DockPill(QFrame):
@@ -463,7 +475,7 @@ class DockPill(QFrame):
                 background-color: {self.bg_color};
                 border: 1px solid {bc};
                 border-radius: 13px;
-                padding: 1px 6px;
+                padding: 0px;
             }}
             QLabel {{
                 border: none;

@@ -34,7 +34,7 @@ class SystemCleaner:
                 "id": "recycle_bin",
                 "name": "Корзина" if os.name != "nt" else "Корзина Windows",
                 "desc": "Удаленные файлы в системной корзине",
-                "icon": "🗑️",
+                "icon": "trash",
                 "type": "recycle_bin",
                 "paths": [],
                 "default": True
@@ -43,7 +43,7 @@ class SystemCleaner:
                 "id": "user_temp",
                 "name": "Временные файлы пользователя (Temp)",
                 "desc": f"Кэш и остатки программ в {temp_dir}",
-                "icon": "📁",
+                "icon": "folder",
                 "type": "directory",
                 "paths": [temp_dir] if temp_dir and os.path.exists(temp_dir) else [],
                 "default": True
@@ -52,7 +52,7 @@ class SystemCleaner:
                 "id": "sys_temp",
                 "name": "Системные временные файлы" if os.name != "nt" else "Системные временные файлы Windows",
                 "desc": f"Устаревшие системные файлы ({'/var/tmp' if os.name != 'nt' else os.path.join(windir, 'Temp')})",
-                "icon": "⚙️",
+                "icon": "board",
                 "type": "directory",
                 "paths": (["/var/tmp"] if os.path.exists("/var/tmp") else []) if os.name != "nt" else ([os.path.join(windir, "Temp")] if os.path.exists(os.path.join(windir, "Temp")) else []),
                 "default": True
@@ -61,7 +61,7 @@ class SystemCleaner:
                 "id": "browser_edge",
                 "name": "Кэш Microsoft Edge",
                 "desc": "Временные интернет-файлы, веб-кэш и медиаданные Edge",
-                "icon": "🌐",
+                "icon": "network",
                 "type": "directory",
                 "paths": [
                     os.path.join(local_app_data, "Microsoft", "Edge", "User Data", "Default", "Cache"),
@@ -73,7 +73,7 @@ class SystemCleaner:
                 "id": "browser_chrome",
                 "name": "Кэш Google Chrome",
                 "desc": "Кэшированные веб-страницы и медиафайлы Chrome",
-                "icon": "🌐",
+                "icon": "network",
                 "type": "directory",
                 "paths": [
                     os.path.join(local_app_data, "Google", "Chrome", "User Data", "Default", "Cache"),
@@ -85,7 +85,7 @@ class SystemCleaner:
                 "id": "browser_yandex",
                 "name": "Кэш Яндекс Браузера",
                 "desc": "Кэш страниц, картинок и скриптов Яндекс.Браузера",
-                "icon": "🌐",
+                "icon": "network",
                 "type": "directory",
                 "paths": [
                     os.path.join(local_app_data, "Yandex", "YandexBrowser", "User Data", "Default", "Cache")
@@ -96,7 +96,7 @@ class SystemCleaner:
                 "id": "crash_dumps",
                 "name": "Системные дампы памяти и отчеты об ошибках",
                 "desc": "Дампы аварийного завершения приложений (CrashDumps, WER)",
-                "icon": "⚠️",
+                "icon": "alert",
                 "type": "directory",
                 "paths": [
                     os.path.join(local_app_data, "CrashDumps"),
@@ -109,7 +109,7 @@ class SystemCleaner:
                 "id": "win_update",
                 "name": "Кэш обновлений Windows (SoftwareDistribution)",
                 "desc": "Уже установленные загрузки Центра обновления Windows",
-                "icon": "🪟",
+                "icon": "home",
                 "type": "directory",
                 "paths": [
                     os.path.join(windir, "SoftwareDistribution", "Download")
@@ -120,7 +120,7 @@ class SystemCleaner:
                 "id": "thumb_cache",
                 "name": "Кэш эскизов и миниатюр Проводника",
                 "desc": "Временный кэш значков и предпросмотра файлов Проводника",
-                "icon": "🖼️",
+                "icon": "picture",
                 "type": "directory",
                 "paths": [
                     os.path.join(local_app_data, "Microsoft", "Windows", "Explorer")
@@ -132,7 +132,7 @@ class SystemCleaner:
                 "id": "system_logs",
                 "name": "Устаревшие лог-файлы (*.log)",
                 "desc": "Журналы инсталляторов и программ в пользовательском каталоге",
-                "icon": "📜",
+                "icon": "report",
                 "type": "directory",
                 "paths": [temp_dir] if temp_dir and os.path.exists(temp_dir) else [],
                 "pattern": "*.log",
@@ -270,13 +270,13 @@ class SystemCleaner:
                         freed_bytes += size
                         deleted_files += count
                         if log_callback:
-                            log_callback(f"✔ Очищена корзина: освобождено {cls.format_size(size)}")
+                            log_callback(f"Очищена корзина: освобождено {cls.format_size(size)}")
                     else:
                         failed_files += 1
                 except Exception as e:
                     failed_files += 1
                     if log_callback:
-                        log_callback(f"✖ Ошибка очистки корзины: {e}")
+                        log_callback(f"Ошибка очистки корзины: {e}")
             else:
                 trash_paths = [
                     os.path.expanduser("~/.local/share/Trash/files"),
@@ -296,7 +296,7 @@ class SystemCleaner:
                                 failed_files += 1
                 freed_bytes += size
                 if log_callback:
-                    log_callback(f"✔ Очищена корзина: освобождено {cls.format_size(size)}")
+                    log_callback(f"Очищена корзина: освобождено {cls.format_size(size)}")
             return freed_bytes, deleted_files, failed_files
 
         for folder in paths:
@@ -336,7 +336,7 @@ class SystemCleaner:
                                 pass
 
         if log_callback:
-            log_callback(f"✔ {category.get('name')}: удалено {deleted_files} файлов ({cls.format_size(freed_bytes)})")
+            log_callback(f"{category.get('name')}: удалено {deleted_files} файлов ({cls.format_size(freed_bytes)})")
 
         return freed_bytes, deleted_files, failed_files
 

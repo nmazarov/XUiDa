@@ -3,6 +3,7 @@ XUiDa64 - About Application Dialog
 Displays brand logo, version, features, and open source license.
 """
 
+import gui.icons as art
 import os
 from PyQt5.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QFrame
@@ -20,13 +21,11 @@ class AboutDialog(QDialog):
         self.setFixedSize(560, 560)
 
         # Set Window Icon
-        icon_path = os.path.join(BASE_DIR, "assets", "icon.png")
-        if os.path.exists(icon_path):
-            self.setWindowIcon(QIcon(icon_path))
+        self.setWindowIcon(art.icon("brand"))
 
         self.setStyleSheet("""
             QDialog {
-                background-color: #141a24;
+                background-color: #101720;
                 color: #ffffff;
             }
             QLabel {
@@ -40,18 +39,10 @@ class AboutDialog(QDialog):
         layout.setSpacing(12)
 
         # Brand Logo Banner
-        logo_path = os.path.join(BASE_DIR, "assets", "logo.png")
-        if os.path.exists(logo_path):
-            logo_lbl = QLabel()
-            pix = QPixmap(logo_path)
-            logo_lbl.setPixmap(pix.scaledToWidth(420, Qt.SmoothTransformation))
-            logo_lbl.setAlignment(Qt.AlignCenter)
-            layout.addWidget(logo_lbl)
-        else:
-            title = QLabel("XUiDa64 Extreme Edition")
-            title.setStyleSheet("font-size: 20px; font-weight: bold; color: #58a6ff;")
-            title.setAlignment(Qt.AlignCenter)
-            layout.addWidget(title)
+        layout.addWidget(art.glyph("brand", 68), 0, Qt.AlignCenter)
+        title = QLabel("XUiDa64")
+        title.setStyleSheet("font-size:26px;font-weight:700;color:#54e6bd")
+        layout.addWidget(title, 0, Qt.AlignCenter)
 
         ver = QLabel(_t("about_ver"))
         ver.setStyleSheet("font-size: 13px; color: #8b949e;")
@@ -108,6 +99,7 @@ class AboutDialog(QDialog):
         btn_box.addStretch()
 
         close_btn = QPushButton("OK")
+        art.decorate(close_btn, "check", 16)
         close_btn.setFixedWidth(110)
         close_btn.setFixedHeight(34)
         close_btn.clicked.connect(self.accept)

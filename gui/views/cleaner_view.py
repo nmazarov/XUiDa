@@ -4,11 +4,13 @@ Interactive CCleaner-style utility providing safe scanning, selection,
 and 1-click cleanup of Windows temp files, browser caches, crash dumps, and Recycle Bin.
 """
 
+import gui.icons as art
+from gui.widgets.result_table import ResultTable
 import os
 import psutil
 from PyQt5.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QProgressBar,
-    QTableWidget, QTableWidgetItem, QHeaderView, QFrame, QCheckBox,
+    QTableWidgetItem, QHeaderView, QFrame, QCheckBox,
     QTextEdit, QMessageBox, QApplication
 )
 from PyQt5.QtCore import Qt, QThread, pyqtSignal
@@ -89,7 +91,7 @@ class CleanerView(QWidget):
         # 1. Top Summary Banner (Full width)
         top_frame = QFrame()
         top_frame.setStyleSheet("""
-            QFrame {
+            .QFrame {
                 background-color: #121824;
                 border: 1px solid #222d3f;
                 border-radius: 8px;
@@ -100,12 +102,13 @@ class CleanerView(QWidget):
 
         title_box = QVBoxLayout()
         title_box.setSpacing(2)
-        self.title_lbl = QLabel("🧹 Очистка системы и оптимизация дисков")
-        self.title_lbl.setStyleSheet("font-size: 15px; font-weight: 700; color: #38bdf8;")
+        self.title_lbl = QLabel("Очистка системы и оптимизация дисков")
+        self.title_lbl.setStyleSheet("font-size: 15px; font-weight: 700; color: #54e6bd;")
         self.subtitle_lbl = QLabel("Безопасное удаление временных файлов, кэша браузеров, дампов сбоев и системной корзины")
         self.subtitle_lbl.setStyleSheet("font-size: 11px; color: #94a3b8;")
         title_box.addWidget(self.title_lbl)
         title_box.addWidget(self.subtitle_lbl)
+        top_layout.addWidget(art.glyph("clean",24))
         top_layout.addLayout(title_box)
         layout.addWidget(top_frame)
 
@@ -138,20 +141,23 @@ class CleanerView(QWidget):
         ctrl_bar = QHBoxLayout()
         ctrl_bar.setSpacing(10)
 
-        self.scan_btn = AnimatedPushButton("🔍 Анализ системы", is_primary=True)
+        self.scan_btn = AnimatedPushButton("Анализ системы", is_primary=True)
+        art.decorate(self.scan_btn, "search", 16)
         self.scan_btn.setFixedHeight(34)
         self.scan_btn.setMinimumWidth(160)
         self.scan_btn.clicked.connect(self.start_scan)
         ctrl_bar.addWidget(self.scan_btn)
 
-        self.clean_btn = AnimatedPushButton("🧹 Очистить мусор", is_danger=True)
+        self.clean_btn = AnimatedPushButton("Очистить мусор", is_danger=True)
+        art.decorate(self.clean_btn, "clean", 16)
         self.clean_btn.setFixedHeight(34)
         self.clean_btn.setMinimumWidth(160)
         self.clean_btn.setEnabled(False)
         self.clean_btn.clicked.connect(self.start_cleaning)
         ctrl_bar.addWidget(self.clean_btn)
 
-        self.toggle_all_btn = QPushButton("☑ Снять все")
+        self.toggle_all_btn = QPushButton("Снять все")
+        art.decorate(self.toggle_all_btn, "select", 16)
         self.toggle_all_btn.setFixedHeight(34)
         self.toggle_all_btn.setObjectName("secondaryBtn")
         self.toggle_all_btn.clicked.connect(self.toggle_all_selection)
@@ -161,7 +167,8 @@ class CleanerView(QWidget):
 
         self.status_lbl = QLabel("Нажмите «Анализ системы» для оценки занимаемого места")
         self.status_lbl.setStyleSheet("color: #cbd5e1; font-size: 12px; font-weight: bold;")
-        ctrl_bar.addWidget(self.status_lbl)
+        self.status_lbl.setWordWrap(True)
+        ctrl_bar.addWidget(self.status_lbl,1)
 
         layout.addLayout(ctrl_bar)
 
@@ -173,11 +180,11 @@ class CleanerView(QWidget):
         layout.addWidget(self.progress_bar)
 
         # 3. Categories Table
-        self.table = QTableWidget()
+        self.table = ResultTable()
         self.table.setColumnCount(4)
         self.table.setHorizontalHeaderLabels(["Категория очистки", "Описание / Расположение", "Файлов", "Занимаемый объем"])
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Interactive)
-        self.table.setColumnWidth(0, 360)
+        self.table.setColumnWidth(0, 310)
         self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
         self.table.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeToContents)
         self.table.horizontalHeader().setSectionResizeMode(3, QHeaderView.ResizeToContents)
@@ -200,7 +207,7 @@ class CleanerView(QWidget):
         # 4. Real-time Operation Log
         log_frame = QFrame()
         log_frame.setStyleSheet("""
-            QFrame {
+            .QFrame {
                 background-color: #121824;
                 border: 1px solid #222d3f;
                 border-radius: 8px;
@@ -211,12 +218,14 @@ class CleanerView(QWidget):
         log_layout.setSpacing(6)
 
         log_hdr = QHBoxLayout()
-        log_title = QLabel("📜 Журнал операций очистки:")
+        log_title = QLabel("Журнал операций очистки:")
         log_title.setStyleSheet("font-size: 11px; font-weight: bold; color: #94a3b8;")
+        log_hdr.addWidget(art.glyph("report"))
         log_hdr.addWidget(log_title)
         log_hdr.addStretch()
 
         self.clear_log_btn = QPushButton("Очистить журнал")
+        art.decorate(self.clear_log_btn, "trash", 16)
         self.clear_log_btn.setFixedHeight(22)
         self.clear_log_btn.setStyleSheet("font-size: 10px; padding: 2px 8px; background: #19212e; border: 1px solid #2a364a; border-radius: 4px; color: #8b949e;")
         self.clear_log_btn.clicked.connect(lambda: self.log_text.clear())
@@ -244,7 +253,7 @@ class CleanerView(QWidget):
         self.init_categories_table()
 
     def _create_stat_chip(self, label, val, accent_hex):
-        clean_title = label.replace("🗑️ ", "").replace("📁 ", "").replace("💾 ", "").strip()
+        clean_title = label.strip()
         card = CraftCard(title=clean_title, value=val, subtitle="", accent_color=accent_hex)
         card.setMinimumWidth(130)
         return card
@@ -274,7 +283,9 @@ class CleanerView(QWidget):
             cell_layout.setContentsMargins(10, 0, 8, 0)
             cell_layout.setAlignment(Qt.AlignVCenter | Qt.AlignLeft)
 
-            chk = QCheckBox(f"{cat.get('icon', '📁')}  {cat.get('name')}")
+            chk = QCheckBox(cat.get("name", ""))
+            chk.setIcon(art.icon(cat.get("icon") or "folder"))
+            chk.setToolTip(chk.text())
             chk.setChecked(cat.get("enabled", True))
             chk.setStyleSheet("""
                 QCheckBox {
@@ -287,17 +298,17 @@ class CleanerView(QWidget):
                 QCheckBox::indicator {
                     width: 16px;
                     height: 16px;
-                    border: 1px solid #38bdf8;
+                    border: 1px solid #54e6bd;
                     border-radius: 3px;
                     background: #172131;
                 }
                 QCheckBox::indicator:hover {
-                    border: 1px solid #00d2ff;
+                    border: 1px solid #54e6bd;
                     background: #1e2c40;
                 }
                 QCheckBox::indicator:checked {
-                    background: #1f6feb;
-                    border: 1px solid #38bdf8;
+                    background: #187965;
+                    border: 1px solid #54e6bd;
                 }
             """)
             chk.stateChanged.connect(lambda state, r=row: self._on_checkbox_changed(r, state))
@@ -324,7 +335,7 @@ class CleanerView(QWidget):
             sz_item = QTableWidgetItem(sz_str)
             sz_item.setTextAlignment(Qt.AlignVCenter | Qt.AlignCenter)
             sz_item.setFont(bold_font)
-            sz_item.setForeground(QColor("#38bdf8" if sz > 0 else "#64748b"))
+            sz_item.setForeground(QColor("#54e6bd" if sz > 0 else "#64748b"))
             self.table.setItem(row, 3, sz_item)
 
     def _on_checkbox_changed(self, row, state):
@@ -335,7 +346,7 @@ class CleanerView(QWidget):
     def toggle_all_selection(self):
         all_checked = all(c.get("enabled", False) for c in self.categories_data)
         new_state = not all_checked
-        self.toggle_all_btn.setText("☑ Выбрать все" if new_state else "☐ Снять все")
+        self.toggle_all_btn.setText("Выбрать все" if new_state else "Снять все")
         for r in range(self.table.rowCount()):
             cell_w = self.table.cellWidget(r, 0)
             if cell_w:
@@ -363,7 +374,7 @@ class CleanerView(QWidget):
         self.clean_btn.setEnabled(False)
         self.progress_bar.setValue(5)
         self.status_lbl.setText("Идет анализ мусорных файлов...")
-        self.log_text.append("🔍 Начало анализа системы...")
+        self.log_text.append("Начало анализа системы...")
 
         raw_cats = SystemCleaner.get_cleanable_categories()
         self.scan_worker = ScanWorker(raw_cats)
@@ -391,7 +402,7 @@ class CleanerView(QWidget):
         self.chip_files.findChild(QLabel, "chip_val").setText(f"{total_files:,}")
 
         self.status_lbl.setText(f"Анализ завершен: найдено {total_str} ({total_files:,} файлов)")
-        self.log_text.append(f"✔ Анализ завершен: готово к очистке {total_str} в {total_files} файлах.\n")
+        self.log_text.append(f"Анализ завершен: готово к очистке {total_str} в {total_files} файлах.\n")
 
     def start_cleaning(self):
         selected = [c for c in self.categories_data if c.get("enabled", False)]
@@ -418,7 +429,7 @@ class CleanerView(QWidget):
         self.clean_btn.setEnabled(False)
         self.progress_bar.setValue(10)
         self.status_lbl.setText("Выполняется безопасная очистка...")
-        self.log_text.append("🧹 Запуск процесса очистки...")
+        self.log_text.append("Запуск процесса очистки...")
 
         self.clean_worker = CleanWorker(selected)
         self.clean_worker.progress_sig.connect(lambda pct, s: (self.progress_bar.setValue(pct), self.status_lbl.setText(s)))
@@ -432,8 +443,8 @@ class CleanerView(QWidget):
         self.progress_bar.setValue(100)
 
         freed_str = SystemCleaner.format_size(total_freed)
-        self.status_lbl.setText(f"🎉 Очистка завершена! Освобождено: {freed_str}")
-        self.log_text.append(f"\n🎉 Очистка успешно завершена! Удалено {total_deleted:,} файлов, освобождено {freed_str} дискового пространства.\n")
+        self.status_lbl.setText(f"Очистка завершена! Освобождено: {freed_str}")
+        self.log_text.append(f"\nОчистка успешно завершена! Удалено {total_deleted:,} файлов, освобождено {freed_str} дискового пространства.\n")
 
         # Update free space on C:
         try:
@@ -449,7 +460,7 @@ class CleanerView(QWidget):
         QMessageBox.information(
             self,
             "Очистка завершена",
-            f"🎉 Успешно освобождено {freed_str} дискового пространства!\n"
+            f"Успешно освобождено {freed_str} дискового пространства!\n"
             f"Удалено временных и мусорных файлов: {total_deleted:,} шт."
         )
 
@@ -458,14 +469,14 @@ class CleanerView(QWidget):
 
     def on_language_changed(self, lang):
         is_ru = (lang == "ru")
-        self.title_lbl.setText("🧹 Очистка системы и оптимизация дисков" if is_ru else "🧹 System Cleaner & Disk Optimizer")
+        self.title_lbl.setText("Очистка системы и оптимизация дисков" if is_ru else "System Cleaner & Disk Optimizer")
         self.subtitle_lbl.setText(
             "Безопасное удаление временных файлов, кэша браузеров, дампов сбоев и корзины" if is_ru
             else "Safely cleans temporary files, web browser caches, crash dumps, and Recycle Bin"
         )
-        self.scan_btn.setText("🔍 Анализ системы" if is_ru else "🔍 Analyze System")
-        self.clean_btn.setText("🧹 Очистить мусор" if is_ru else "🧹 Clean Junk")
-        self.toggle_all_btn.setText("☑ Выбрать все" if is_ru else "☑ Select All")
+        self.scan_btn.setText("Анализ системы" if is_ru else "Analyze System")
+        self.clean_btn.setText("Очистить мусор" if is_ru else "Clean Junk")
+        self.toggle_all_btn.setText("Выбрать все" if is_ru else "Select All")
         self.table.setHorizontalHeaderLabels([
             "Категория очистки" if is_ru else "Cleanup Category",
             "Описание / Расположение" if is_ru else "Description / Location",

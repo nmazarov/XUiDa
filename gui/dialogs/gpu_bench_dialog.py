@@ -3,10 +3,12 @@ XUiDa64 - GPGPU Compute Benchmark Dialog
 Interactive window comparing GPU compute and memory bandwidth performance.
 """
 
+import gui.icons as art
+from gui.widgets.result_table import ResultTable
 import os
 from PyQt5.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QComboBox,
-    QProgressBar, QTableWidget, QTableWidgetItem, QHeaderView, QFrame, QMessageBox
+    QProgressBar, QTableWidgetItem, QHeaderView, QFrame, QMessageBox
 )
 from PyQt5.QtCore import Qt, QThread, pyqtSignal
 from PyQt5.QtGui import QIcon, QFont
@@ -42,13 +44,11 @@ class GPUBenchDialog(QDialog):
         self.resize(700, 520)
         self.setMinimumSize(600, 440)
 
-        icon_path = os.path.join(BASE_DIR, "assets", "icon.png")
-        if os.path.exists(icon_path):
-            self.setWindowIcon(QIcon(icon_path))
+        self.setWindowIcon(art.icon("brand"))
 
         self.setStyleSheet("""
             QDialog {
-                background-color: #141a24;
+                background-color: #101720;
                 color: #ffffff;
             }
             QLabel {
@@ -63,7 +63,7 @@ class GPUBenchDialog(QDialog):
                 padding: 6px 12px;
             }
             QTableWidget {
-                background-color: #141a24;
+                background-color: #101720;
                 color: #ffffff;
                 border: 1px solid #2a364a;
                 border-radius: 6px;
@@ -71,7 +71,7 @@ class GPUBenchDialog(QDialog):
             }
             QHeaderView::section {
                 background-color: #19212e;
-                color: #58a6ff;
+                color: #54e6bd;
                 font-weight: bold;
                 padding: 8px;
                 border: 1px solid #2a364a;
@@ -100,8 +100,9 @@ class GPUBenchDialog(QDialog):
 
         # Title
         title_box = QHBoxLayout()
-        title_lbl = QLabel("🎮 Бенчмарк вычислений видеокарты (GPGPU Benchmark)")
-        title_lbl.setStyleSheet("font-size: 16px; font-weight: bold; color: #58a6ff;")
+        title_lbl = QLabel("Бенчмарк вычислений видеокарты (GPGPU Benchmark)")
+        title_lbl.setStyleSheet("font-size: 16px; font-weight: bold; color: #54e6bd;")
+        title_box.addWidget(art.glyph("gpu", 22))
         title_box.addWidget(title_lbl)
         layout.addLayout(title_box)
 
@@ -120,7 +121,8 @@ class GPUBenchDialog(QDialog):
             self.gpu_combo.addItem(f"{g.get('Name', 'GPU')} ({vram} MB VRAM)", i)
         ctrl_layout.addWidget(self.gpu_combo, 2)
 
-        self.start_btn = AnimatedPushButton("▶ Начать тест GPU", is_primary=True)
+        self.start_btn = AnimatedPushButton("Начать тест GPU", is_primary=True)
+        art.decorate(self.start_btn, "play", 16)
         self.start_btn.setFixedSize(160, 36)
         self.start_btn.clicked.connect(self.start_bench)
         ctrl_layout.addWidget(self.start_btn)
@@ -145,7 +147,7 @@ class GPUBenchDialog(QDialog):
         layout.addWidget(meter_frame)
 
         # Results Table
-        self.table = QTableWidget(4, 3)
+        self.table = ResultTable(4, 3)
         self.table.setHorizontalHeaderLabels(["Тип вычислений", "Текущий результат", "Эталонный уровень"])
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
         self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeToContents)
@@ -173,6 +175,7 @@ class GPUBenchDialog(QDialog):
         btn_box = QHBoxLayout()
         btn_box.addStretch()
         close_btn = QPushButton("Закрыть")
+        art.decorate(close_btn, "close", 16)
         close_btn.setStyleSheet("""
             QPushButton {
                 background-color: #19212e;
@@ -209,7 +212,7 @@ class GPUBenchDialog(QDialog):
 
     def _on_finished(self, results):
         self.start_btn.setEnabled(True)
-        self.status_lbl.setText("✅ Бенчмарк GPU успешно завершен!")
+        self.status_lbl.setText("Бенчмарк GPU успешно завершен!")
         self.progress_bar.setValue(100)
 
         fp32 = results.get("FP32_GFLOPS", "-")
@@ -227,5 +230,5 @@ class GPUBenchDialog(QDialog):
 
     def _on_error(self, err_msg):
         self.start_btn.setEnabled(True)
-        self.status_lbl.setText("❌ Ошибка при выполнении вычислений")
+        self.status_lbl.setText("Ошибка при выполнении вычислений")
         QMessageBox.critical(self, "Ошибка GPU", f"Ошибка: {err_msg}")
